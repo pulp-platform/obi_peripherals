@@ -202,13 +202,24 @@ module obi_uart_rx import obi_uart_pkg::*; #()
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // General Logic //
   ////////////////////////////////////////////////////////////////////////////////////////////////
+  // Character is all zeros, parity and stop indicate break, current line is still 0 -> break
+  assign break_interrupt = (rsr_q == '0) & (break_q | break_d) & (~filtered_rxd_q);
+
   always_comb begin
 
     //--------------------------------------------------------------------------------------------
     // Defaults
     //--------------------------------------------------------------------------------------------
-    // Character is all zeros, parity and stop indicate break, current line is still 0 -> break
-    break_interrupt = (rsr_q == '0) & (break_q | break_d) & (~filtered_rxd_q);
+    //--------------------------------------------------------------------------------------------
+    // Word Length
+    //--------------------------------------------------------------------------------------------
+    case (reg_read_i.lcr.word_len)
+      2'b00: word_len_bits = 3'b100; // 5 Bits (4th index in rsr)
+      2'b01: word_len_bits = 3'b101; // 6 Bits (5th index in rsr)
+      2'b10: word_len_bits = 3'b110; // 7 Bits (6th index in rsr)
+      2'b11: word_len_bits = 3'b111; // 8 Bits (7th index in rsr)
+      default: word_len_bits = 3'b111;
+    endcase
 
     //--FIFO Combinational------------------------------------------------------------------------
     fifo_clear    = 1'b1; // Reset
@@ -253,17 +264,6 @@ module obi_uart_rx import obi_uart_pkg::*; #()
     fifo_clear = 1'b1;
     fifo_pop   = 1'b0;
     rhr_full_d = rhr_full_q;
-
-    //--------------------------------------------------------------------------------------------
-    // Word Length
-    //--------------------------------------------------------------------------------------------
-    case (reg_read_i.lcr.word_len)
-      2'b00: word_len_bits = 3'b100; // 5 Bits (4th index in rsr)
-      2'b01: word_len_bits = 3'b101; // 6 Bits (5th index in rsr)
-      2'b10: word_len_bits = 3'b110; // 7 Bits (6th index in rsr)
-      2'b11: word_len_bits = 3'b111; // 8 Bits (7th index in rsr)
-      default: word_len_bits = 3'b111;
-    endcase
 
     //--------------------------------------------------------------------------------------------
     // Clear RHR & LSR after OBI read
