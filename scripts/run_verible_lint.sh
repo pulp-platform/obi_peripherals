@@ -5,7 +5,7 @@
 
 set -euo pipefail
 
-mapfile -d '' -t source_files < <(git ls-files -z -- '*.sv' '*.svh' '*.v')
+mapfile -d '' -t source_files < <(git ls-files -z -- '*.sv' '*.svh' '*.v' ':!:obi_uart/tmr/generated/*')
 
 if (( ${#source_files[@]} == 0 )); then
   echo "No Verilog or SystemVerilog sources found" >&2
