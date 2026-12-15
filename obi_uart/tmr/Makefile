@@ -7,7 +7,7 @@
 # Every flop is triplicated, voted and repaired from the voted value (vote_registers);
 # clock and reset are shared, the UART pins stay single and are synchronized once (see the
 # '// tmrg' comments in obi_uart/rtl and tmr.cfg).
-#   make -C obi_uart/tmr        regenerate generated/ (checked in; produced with cad9a983)
+#   make -C obi_uart/tmr        regenerate generated/ (checked in; produced with e2c21fba)
 # generated/obi_uart_wrapper.sv is a drop-in replacement for obi_uart (single OBI port, same
 # module name, so not in Bender.yml: compile it instead of obi_uart/rtl/obi_uart.sv).
 
