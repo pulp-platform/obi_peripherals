@@ -220,127 +220,211 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
     end
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cts_n_qNextA;
+  logic sync_cts_n_qWeA;
+  always_comb begin
+    sync_cts_n_qWeA = 1'b0;
+    sync_cts_n_qNextA = sync_cts_n_qVotedA;
+    begin                                                                   
+      sync_cts_n_qNextA = (sync_cts_n_dA); sync_cts_n_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       sync_cts_n_qA <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cts_n_qA <= sync_cts_n_qVotedA;
-      begin                                                                   
-      sync_cts_n_qA <= (sync_cts_n_dA);                                                                  
-    end
+    end else begin
+      if (sync_cts_n_qWeA | sync_cts_n_qTmrErrorA) sync_cts_n_qA <= sync_cts_n_qWeA ? sync_cts_n_qNextA : sync_cts_n_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cts_n_qNextB;
+  logic sync_cts_n_qWeB;
+  always_comb begin
+    sync_cts_n_qWeB = 1'b0;
+    sync_cts_n_qNextB = sync_cts_n_qVotedB;
+    begin                                                                   
+      sync_cts_n_qNextB = (sync_cts_n_dB); sync_cts_n_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       sync_cts_n_qB <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cts_n_qB <= sync_cts_n_qVotedB;
-      begin                                                                   
-      sync_cts_n_qB <= (sync_cts_n_dB);                                                                  
-    end
+    end else begin
+      if (sync_cts_n_qWeB | sync_cts_n_qTmrErrorB) sync_cts_n_qB <= sync_cts_n_qWeB ? sync_cts_n_qNextB : sync_cts_n_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cts_n_qNextC;
+  logic sync_cts_n_qWeC;
+  always_comb begin
+    sync_cts_n_qWeC = 1'b0;
+    sync_cts_n_qNextC = sync_cts_n_qVotedC;
+    begin                                                                   
+      sync_cts_n_qNextC = (sync_cts_n_dC); sync_cts_n_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       sync_cts_n_qC <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cts_n_qC <= sync_cts_n_qVotedC;
-      begin                                                                   
-      sync_cts_n_qC <= (sync_cts_n_dC);                                                                  
-    end
+    end else begin
+      if (sync_cts_n_qWeC | sync_cts_n_qTmrErrorC) sync_cts_n_qC <= sync_cts_n_qWeC ? sync_cts_n_qNextC : sync_cts_n_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_dsr_n_qNextA;
+  logic sync_dsr_n_qWeA;
+  always_comb begin
+    sync_dsr_n_qWeA = 1'b0;
+    sync_dsr_n_qNextA = sync_dsr_n_qVotedA;
+    begin                                                                   
+      sync_dsr_n_qNextA = (sync_dsr_n_dA); sync_dsr_n_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       sync_dsr_n_qA <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_dsr_n_qA <= sync_dsr_n_qVotedA;
-      begin                                                                   
-      sync_dsr_n_qA <= (sync_dsr_n_dA);                                                                  
-    end
+    end else begin
+      if (sync_dsr_n_qWeA | sync_dsr_n_qTmrErrorA) sync_dsr_n_qA <= sync_dsr_n_qWeA ? sync_dsr_n_qNextA : sync_dsr_n_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_dsr_n_qNextB;
+  logic sync_dsr_n_qWeB;
+  always_comb begin
+    sync_dsr_n_qWeB = 1'b0;
+    sync_dsr_n_qNextB = sync_dsr_n_qVotedB;
+    begin                                                                   
+      sync_dsr_n_qNextB = (sync_dsr_n_dB); sync_dsr_n_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       sync_dsr_n_qB <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_dsr_n_qB <= sync_dsr_n_qVotedB;
-      begin                                                                   
-      sync_dsr_n_qB <= (sync_dsr_n_dB);                                                                  
-    end
+    end else begin
+      if (sync_dsr_n_qWeB | sync_dsr_n_qTmrErrorB) sync_dsr_n_qB <= sync_dsr_n_qWeB ? sync_dsr_n_qNextB : sync_dsr_n_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_dsr_n_qNextC;
+  logic sync_dsr_n_qWeC;
+  always_comb begin
+    sync_dsr_n_qWeC = 1'b0;
+    sync_dsr_n_qNextC = sync_dsr_n_qVotedC;
+    begin                                                                   
+      sync_dsr_n_qNextC = (sync_dsr_n_dC); sync_dsr_n_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       sync_dsr_n_qC <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_dsr_n_qC <= sync_dsr_n_qVotedC;
-      begin                                                                   
-      sync_dsr_n_qC <= (sync_dsr_n_dC);                                                                  
-    end
+    end else begin
+      if (sync_dsr_n_qWeC | sync_dsr_n_qTmrErrorC) sync_dsr_n_qC <= sync_dsr_n_qWeC ? sync_dsr_n_qNextC : sync_dsr_n_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_ri_n_qNextA;
+  logic sync_ri_n_qWeA;
+  always_comb begin
+    sync_ri_n_qWeA = 1'b0;
+    sync_ri_n_qNextA = sync_ri_n_qVotedA;
+    begin                                                                   
+      sync_ri_n_qNextA = (sync_ri_n_dA); sync_ri_n_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       sync_ri_n_qA <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_ri_n_qA <= sync_ri_n_qVotedA;
-      begin                                                                   
-      sync_ri_n_qA <= (sync_ri_n_dA);                                                                  
-    end
+    end else begin
+      if (sync_ri_n_qWeA | sync_ri_n_qTmrErrorA) sync_ri_n_qA <= sync_ri_n_qWeA ? sync_ri_n_qNextA : sync_ri_n_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_ri_n_qNextB;
+  logic sync_ri_n_qWeB;
+  always_comb begin
+    sync_ri_n_qWeB = 1'b0;
+    sync_ri_n_qNextB = sync_ri_n_qVotedB;
+    begin                                                                   
+      sync_ri_n_qNextB = (sync_ri_n_dB); sync_ri_n_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       sync_ri_n_qB <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_ri_n_qB <= sync_ri_n_qVotedB;
-      begin                                                                   
-      sync_ri_n_qB <= (sync_ri_n_dB);                                                                  
-    end
+    end else begin
+      if (sync_ri_n_qWeB | sync_ri_n_qTmrErrorB) sync_ri_n_qB <= sync_ri_n_qWeB ? sync_ri_n_qNextB : sync_ri_n_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_ri_n_qNextC;
+  logic sync_ri_n_qWeC;
+  always_comb begin
+    sync_ri_n_qWeC = 1'b0;
+    sync_ri_n_qNextC = sync_ri_n_qVotedC;
+    begin                                                                   
+      sync_ri_n_qNextC = (sync_ri_n_dC); sync_ri_n_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       sync_ri_n_qC <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_ri_n_qC <= sync_ri_n_qVotedC;
-      begin                                                                   
-      sync_ri_n_qC <= (sync_ri_n_dC);                                                                  
-    end
+    end else begin
+      if (sync_ri_n_qWeC | sync_ri_n_qTmrErrorC) sync_ri_n_qC <= sync_ri_n_qWeC ? sync_ri_n_qNextC : sync_ri_n_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cd_n_qNextA;
+  logic sync_cd_n_qWeA;
+  always_comb begin
+    sync_cd_n_qWeA = 1'b0;
+    sync_cd_n_qNextA = sync_cd_n_qVotedA;
+    begin                                                                   
+      sync_cd_n_qNextA = (sync_cd_n_dA); sync_cd_n_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       sync_cd_n_qA <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cd_n_qA <= sync_cd_n_qVotedA;
-      begin                                                                   
-      sync_cd_n_qA <= (sync_cd_n_dA);                                                                  
-    end
+    end else begin
+      if (sync_cd_n_qWeA | sync_cd_n_qTmrErrorA) sync_cd_n_qA <= sync_cd_n_qWeA ? sync_cd_n_qNextA : sync_cd_n_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cd_n_qNextB;
+  logic sync_cd_n_qWeB;
+  always_comb begin
+    sync_cd_n_qWeB = 1'b0;
+    sync_cd_n_qNextB = sync_cd_n_qVotedB;
+    begin                                                                   
+      sync_cd_n_qNextB = (sync_cd_n_dB); sync_cd_n_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       sync_cd_n_qB <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cd_n_qB <= sync_cd_n_qVotedB;
-      begin                                                                   
-      sync_cd_n_qB <= (sync_cd_n_dB);                                                                  
-    end
+    end else begin
+      if (sync_cd_n_qWeB | sync_cd_n_qTmrErrorB) sync_cd_n_qB <= sync_cd_n_qWeB ? sync_cd_n_qNextB : sync_cd_n_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic sync_cd_n_qNextC;
+  logic sync_cd_n_qWeC;
+  always_comb begin
+    sync_cd_n_qWeC = 1'b0;
+    sync_cd_n_qNextC = sync_cd_n_qVotedC;
+    begin                                                                   
+      sync_cd_n_qNextC = (sync_cd_n_dC); sync_cd_n_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       sync_cd_n_qC <= ('1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      sync_cd_n_qC <= sync_cd_n_qVotedC;
-      begin                                                                   
-      sync_cd_n_qC <= (sync_cd_n_dC);                                                                  
-    end
+    end else begin
+      if (sync_cd_n_qWeC | sync_cd_n_qTmrErrorC) sync_cd_n_qC <= sync_cd_n_qWeC ? sync_cd_n_qNextC : sync_cd_n_qVotedC;
     end                                                                              
   end
   ////////////////////////////////////////////////////////////////////////////////////////////////

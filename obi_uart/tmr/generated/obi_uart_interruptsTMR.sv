@@ -259,34 +259,55 @@ module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
     assign irq_noB = reg_isr_oB.status;
     assign irq_noC = reg_isr_oC.status;
     
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  reg_intrpt_t intrpt_reg_qNextA;
+  logic intrpt_reg_qWeA;
+  always_comb begin
+    intrpt_reg_qWeA = 1'b0;
+    intrpt_reg_qNextA = intrpt_reg_qVotedA;
+    begin                                                                   
+      intrpt_reg_qNextA = (intrpt_reg_dA); intrpt_reg_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       intrpt_reg_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      intrpt_reg_qA <= intrpt_reg_qVotedA;
-      begin                                                                   
-      intrpt_reg_qA <= (intrpt_reg_dA);                                                                  
-    end
+    end else begin
+      if (intrpt_reg_qWeA | intrpt_reg_qTmrErrorA) intrpt_reg_qA <= intrpt_reg_qWeA ? intrpt_reg_qNextA : intrpt_reg_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  reg_intrpt_t intrpt_reg_qNextB;
+  logic intrpt_reg_qWeB;
+  always_comb begin
+    intrpt_reg_qWeB = 1'b0;
+    intrpt_reg_qNextB = intrpt_reg_qVotedB;
+    begin                                                                   
+      intrpt_reg_qNextB = (intrpt_reg_dB); intrpt_reg_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       intrpt_reg_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      intrpt_reg_qB <= intrpt_reg_qVotedB;
-      begin                                                                   
-      intrpt_reg_qB <= (intrpt_reg_dB);                                                                  
-    end
+    end else begin
+      if (intrpt_reg_qWeB | intrpt_reg_qTmrErrorB) intrpt_reg_qB <= intrpt_reg_qWeB ? intrpt_reg_qNextB : intrpt_reg_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  reg_intrpt_t intrpt_reg_qNextC;
+  logic intrpt_reg_qWeC;
+  always_comb begin
+    intrpt_reg_qWeC = 1'b0;
+    intrpt_reg_qNextC = intrpt_reg_qVotedC;
+    begin                                                                   
+      intrpt_reg_qNextC = (intrpt_reg_dC); intrpt_reg_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       intrpt_reg_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      intrpt_reg_qC <= intrpt_reg_qVotedC;
-      begin                                                                   
-      intrpt_reg_qC <= (intrpt_reg_dC);                                                                  
-    end
+    end else begin
+      if (intrpt_reg_qWeC | intrpt_reg_qTmrErrorC) intrpt_reg_qC <= intrpt_reg_qWeC ? intrpt_reg_qNextC : intrpt_reg_qVotedC;
     end                                                                              
   end
   assign tmrErrorA = |{intrpt_reg_qTmrErrorA};

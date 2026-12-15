@@ -117,11 +117,11 @@ module fifo_v3TMR #(
     // read and write queue logic
     always_comb begin : read_write_combA
         // default assignment
-        read_pointer_nA  = read_pointer_qVotedA;
-        write_pointer_nA = write_pointer_qVotedA;
-        status_cnt_nA    = status_cnt_qVotedA;
+        read_pointer_nA  = (read_pointer_qTmrErrorA ? read_pointer_qVotedA : read_pointer_qA);
+        write_pointer_nA = (write_pointer_qTmrErrorA ? write_pointer_qVotedA : write_pointer_qA);
+        status_cnt_nA    = (status_cnt_qTmrErrorA ? status_cnt_qVotedA : status_cnt_qA);
         data_oA          = (DEPTH == 0) ? data_iA : mem_qVotedA[read_pointer_qVotedA];
-        mem_nA           = mem_qVotedA;
+        mem_nA           = (mem_qTmrErrorA ? mem_qVotedA : mem_qA);
         gate_clockA      = 1'b1;
         // push a new element to the queue
         if (push_iA && ~full_oA) begin
@@ -151,24 +151,24 @@ module fifo_v3TMR #(
         end
         // keep the count pointer stable if we push and pop at the same time
         if (push_iA && pop_iA &&  ~full_oA && ~empty_oA)
-            status_cnt_nA   = status_cnt_qVotedA;
+            status_cnt_nA   = (status_cnt_qTmrErrorA ? status_cnt_qVotedA : status_cnt_qA);
         // FIFO is in pass through mode -> do not change the pointers
         if (FALL_THROUGH && (status_cnt_qVotedA == 0) && push_iA) begin
             data_oA = data_iA;
             if (pop_iA) begin
-                status_cnt_nA = status_cnt_qVotedA;
-                read_pointer_nA = read_pointer_qVotedA;
-                write_pointer_nA = write_pointer_qVotedA;
+                status_cnt_nA = (status_cnt_qTmrErrorA ? status_cnt_qVotedA : status_cnt_qA);
+                read_pointer_nA = (read_pointer_qTmrErrorA ? read_pointer_qVotedA : read_pointer_qA);
+                write_pointer_nA = (write_pointer_qTmrErrorA ? write_pointer_qVotedA : write_pointer_qA);
             end
         end
     end
     always_comb begin : read_write_combB
         // default assignment
-        read_pointer_nB  = read_pointer_qVotedB;
-        write_pointer_nB = write_pointer_qVotedB;
-        status_cnt_nB    = status_cnt_qVotedB;
+        read_pointer_nB  = (read_pointer_qTmrErrorB ? read_pointer_qVotedB : read_pointer_qB);
+        write_pointer_nB = (write_pointer_qTmrErrorB ? write_pointer_qVotedB : write_pointer_qB);
+        status_cnt_nB    = (status_cnt_qTmrErrorB ? status_cnt_qVotedB : status_cnt_qB);
         data_oB          = (DEPTH == 0) ? data_iB : mem_qVotedB[read_pointer_qVotedB];
-        mem_nB           = mem_qVotedB;
+        mem_nB           = (mem_qTmrErrorB ? mem_qVotedB : mem_qB);
         gate_clockB      = 1'b1;
         // push a new element to the queue
         if (push_iB && ~full_oB) begin
@@ -198,24 +198,24 @@ module fifo_v3TMR #(
         end
         // keep the count pointer stable if we push and pop at the same time
         if (push_iB && pop_iB &&  ~full_oB && ~empty_oB)
-            status_cnt_nB   = status_cnt_qVotedB;
+            status_cnt_nB   = (status_cnt_qTmrErrorB ? status_cnt_qVotedB : status_cnt_qB);
         // FIFO is in pass through mode -> do not change the pointers
         if (FALL_THROUGH && (status_cnt_qVotedB == 0) && push_iB) begin
             data_oB = data_iB;
             if (pop_iB) begin
-                status_cnt_nB = status_cnt_qVotedB;
-                read_pointer_nB = read_pointer_qVotedB;
-                write_pointer_nB = write_pointer_qVotedB;
+                status_cnt_nB = (status_cnt_qTmrErrorB ? status_cnt_qVotedB : status_cnt_qB);
+                read_pointer_nB = (read_pointer_qTmrErrorB ? read_pointer_qVotedB : read_pointer_qB);
+                write_pointer_nB = (write_pointer_qTmrErrorB ? write_pointer_qVotedB : write_pointer_qB);
             end
         end
     end
     always_comb begin : read_write_combC
         // default assignment
-        read_pointer_nC  = read_pointer_qVotedC;
-        write_pointer_nC = write_pointer_qVotedC;
-        status_cnt_nC    = status_cnt_qVotedC;
+        read_pointer_nC  = (read_pointer_qTmrErrorC ? read_pointer_qVotedC : read_pointer_qC);
+        write_pointer_nC = (write_pointer_qTmrErrorC ? write_pointer_qVotedC : write_pointer_qC);
+        status_cnt_nC    = (status_cnt_qTmrErrorC ? status_cnt_qVotedC : status_cnt_qC);
         data_oC          = (DEPTH == 0) ? data_iC : mem_qVotedC[read_pointer_qVotedC];
-        mem_nC           = mem_qVotedC;
+        mem_nC           = (mem_qTmrErrorC ? mem_qVotedC : mem_qC);
         gate_clockC      = 1'b1;
         // push a new element to the queue
         if (push_iC && ~full_oC) begin
@@ -245,38 +245,79 @@ module fifo_v3TMR #(
         end
         // keep the count pointer stable if we push and pop at the same time
         if (push_iC && pop_iC &&  ~full_oC && ~empty_oC)
-            status_cnt_nC   = status_cnt_qVotedC;
+            status_cnt_nC   = (status_cnt_qTmrErrorC ? status_cnt_qVotedC : status_cnt_qC);
         // FIFO is in pass through mode -> do not change the pointers
         if (FALL_THROUGH && (status_cnt_qVotedC == 0) && push_iC) begin
             data_oC = data_iC;
             if (pop_iC) begin
-                status_cnt_nC = status_cnt_qVotedC;
-                read_pointer_nC = read_pointer_qVotedC;
-                write_pointer_nC = write_pointer_qVotedC;
+                status_cnt_nC = (status_cnt_qTmrErrorC ? status_cnt_qVotedC : status_cnt_qC);
+                read_pointer_nC = (read_pointer_qTmrErrorC ? read_pointer_qVotedC : read_pointer_qC);
+                write_pointer_nC = (write_pointer_qTmrErrorC ? write_pointer_qVotedC : write_pointer_qC);
             end
         end
     end
     // sequential process
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [ADDR_DEPTH - 1:0] read_pointer_qNextA;
+    logic read_pointer_qWeA;
+    logic [ADDR_DEPTH:0] status_cnt_qNextA;
+    logic status_cnt_qWeA;
+    logic [ADDR_DEPTH - 1:0] write_pointer_qNextA;
+    logic write_pointer_qWeA;
+    always_comb begin
+      read_pointer_qWeA = 1'b0;
+      read_pointer_qNextA = read_pointer_qVotedA;
+      status_cnt_qWeA = 1'b0;
+      status_cnt_qNextA = status_cnt_qVotedA;
+      write_pointer_qWeA = 1'b0;
+      write_pointer_qNextA = write_pointer_qVotedA;
+      begin
+            if (flush_iA) begin
+                read_pointer_qNextA = '0; read_pointer_qWeA = 1'b1;
+                write_pointer_qNextA = '0; write_pointer_qWeA = 1'b1;
+                status_cnt_qNextA = '0; status_cnt_qWeA = 1'b1;
+             end else begin
+                read_pointer_qNextA = read_pointer_nA; read_pointer_qWeA = 1'b1;
+                write_pointer_qNextA = write_pointer_nA; write_pointer_qWeA = 1'b1;
+                status_cnt_qNextA = status_cnt_nA; status_cnt_qWeA = 1'b1;
+            end
+        end
+    end
     always_ff @(posedge clk_iA or negedge rst_niA) begin
         if(~rst_niA) begin
             read_pointer_qA  <= '0;
             write_pointer_qA <= '0;
             status_cnt_qA    <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          read_pointer_qA <= read_pointer_qVotedA;
-          status_cnt_qA <= status_cnt_qVotedA;
-          write_pointer_qA <= write_pointer_qVotedA;
-          begin
-            if (flush_iA) begin
-                read_pointer_qA  <= '0;
-                write_pointer_qA <= '0;
-                status_cnt_qA    <= '0;
-             end else begin
-                read_pointer_qA  <= read_pointer_nA;
-                write_pointer_qA <= write_pointer_nA;
-                status_cnt_qA    <= status_cnt_nA;
-            end
+        end else begin
+          if (read_pointer_qWeA | read_pointer_qTmrErrorA) read_pointer_qA <= read_pointer_qWeA ? read_pointer_qNextA : read_pointer_qVotedA;
+          if (status_cnt_qWeA | status_cnt_qTmrErrorA) status_cnt_qA <= status_cnt_qWeA ? status_cnt_qNextA : status_cnt_qVotedA;
+          if (write_pointer_qWeA | write_pointer_qTmrErrorA) write_pointer_qA <= write_pointer_qWeA ? write_pointer_qNextA : write_pointer_qVotedA;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [ADDR_DEPTH - 1:0] read_pointer_qNextB;
+    logic read_pointer_qWeB;
+    logic [ADDR_DEPTH:0] status_cnt_qNextB;
+    logic status_cnt_qWeB;
+    logic [ADDR_DEPTH - 1:0] write_pointer_qNextB;
+    logic write_pointer_qWeB;
+    always_comb begin
+      read_pointer_qWeB = 1'b0;
+      read_pointer_qNextB = read_pointer_qVotedB;
+      status_cnt_qWeB = 1'b0;
+      status_cnt_qNextB = status_cnt_qVotedB;
+      write_pointer_qWeB = 1'b0;
+      write_pointer_qNextB = write_pointer_qVotedB;
+      begin
+            if (flush_iB) begin
+                read_pointer_qNextB = '0; read_pointer_qWeB = 1'b1;
+                write_pointer_qNextB = '0; write_pointer_qWeB = 1'b1;
+                status_cnt_qNextB = '0; status_cnt_qWeB = 1'b1;
+             end else begin
+                read_pointer_qNextB = read_pointer_nB; read_pointer_qWeB = 1'b1;
+                write_pointer_qNextB = write_pointer_nB; write_pointer_qWeB = 1'b1;
+                status_cnt_qNextB = status_cnt_nB; status_cnt_qWeB = 1'b1;
+            end
         end
     end
     always_ff @(posedge clk_iB or negedge rst_niB) begin
@@ -284,21 +325,36 @@ module fifo_v3TMR #(
             read_pointer_qB  <= '0;
             write_pointer_qB <= '0;
             status_cnt_qB    <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          read_pointer_qB <= read_pointer_qVotedB;
-          status_cnt_qB <= status_cnt_qVotedB;
-          write_pointer_qB <= write_pointer_qVotedB;
-          begin
-            if (flush_iB) begin
-                read_pointer_qB  <= '0;
-                write_pointer_qB <= '0;
-                status_cnt_qB    <= '0;
-             end else begin
-                read_pointer_qB  <= read_pointer_nB;
-                write_pointer_qB <= write_pointer_nB;
-                status_cnt_qB    <= status_cnt_nB;
-            end
+        end else begin
+          if (read_pointer_qWeB | read_pointer_qTmrErrorB) read_pointer_qB <= read_pointer_qWeB ? read_pointer_qNextB : read_pointer_qVotedB;
+          if (status_cnt_qWeB | status_cnt_qTmrErrorB) status_cnt_qB <= status_cnt_qWeB ? status_cnt_qNextB : status_cnt_qVotedB;
+          if (write_pointer_qWeB | write_pointer_qTmrErrorB) write_pointer_qB <= write_pointer_qWeB ? write_pointer_qNextB : write_pointer_qVotedB;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [ADDR_DEPTH - 1:0] read_pointer_qNextC;
+    logic read_pointer_qWeC;
+    logic [ADDR_DEPTH:0] status_cnt_qNextC;
+    logic status_cnt_qWeC;
+    logic [ADDR_DEPTH - 1:0] write_pointer_qNextC;
+    logic write_pointer_qWeC;
+    always_comb begin
+      read_pointer_qWeC = 1'b0;
+      read_pointer_qNextC = read_pointer_qVotedC;
+      status_cnt_qWeC = 1'b0;
+      status_cnt_qNextC = status_cnt_qVotedC;
+      write_pointer_qWeC = 1'b0;
+      write_pointer_qNextC = write_pointer_qVotedC;
+      begin
+            if (flush_iC) begin
+                read_pointer_qNextC = '0; read_pointer_qWeC = 1'b1;
+                write_pointer_qNextC = '0; write_pointer_qWeC = 1'b1;
+                status_cnt_qNextC = '0; status_cnt_qWeC = 1'b1;
+             end else begin
+                read_pointer_qNextC = read_pointer_nC; read_pointer_qWeC = 1'b1;
+                write_pointer_qNextC = write_pointer_nC; write_pointer_qWeC = 1'b1;
+                status_cnt_qNextC = status_cnt_nC; status_cnt_qWeC = 1'b1;
+            end
         end
     end
     always_ff @(posedge clk_iC or negedge rst_niC) begin
@@ -306,51 +362,61 @@ module fifo_v3TMR #(
             read_pointer_qC  <= '0;
             write_pointer_qC <= '0;
             status_cnt_qC    <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          read_pointer_qC <= read_pointer_qVotedC;
-          status_cnt_qC <= status_cnt_qVotedC;
-          write_pointer_qC <= write_pointer_qVotedC;
-          begin
-            if (flush_iC) begin
-                read_pointer_qC  <= '0;
-                write_pointer_qC <= '0;
-                status_cnt_qC    <= '0;
-             end else begin
-                read_pointer_qC  <= read_pointer_nC;
-                write_pointer_qC <= write_pointer_nC;
-                status_cnt_qC    <= status_cnt_nC;
-            end
+        end else begin
+          if (read_pointer_qWeC | read_pointer_qTmrErrorC) read_pointer_qC <= read_pointer_qWeC ? read_pointer_qNextC : read_pointer_qVotedC;
+          if (status_cnt_qWeC | status_cnt_qTmrErrorC) status_cnt_qC <= status_cnt_qWeC ? status_cnt_qNextC : status_cnt_qVotedC;
+          if (write_pointer_qWeC | write_pointer_qTmrErrorC) write_pointer_qC <= write_pointer_qWeC ? write_pointer_qNextC : write_pointer_qVotedC;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    dtype [FifoDepth - 1:0] mem_qNextA;
+    logic mem_qWeA;
+    always_comb begin
+      mem_qWeA = 1'b0;
+      mem_qNextA = mem_qVotedA;
+      if (!gate_clockA) begin
+            mem_qNextA = mem_nA; mem_qWeA = 1'b1;
         end
     end
     always_ff @(posedge clk_iA or negedge rst_niA) begin
         if(~rst_niA) begin
             mem_qA <= {FifoDepth{dtype'('0)}};
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          mem_qA <= mem_qVotedA;
-          if (!gate_clockA) begin
-            mem_qA <= mem_nA;
+        end else begin
+          if (mem_qWeA | mem_qTmrErrorA) mem_qA <= mem_qWeA ? mem_qNextA : mem_qVotedA;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    dtype [FifoDepth - 1:0] mem_qNextB;
+    logic mem_qWeB;
+    always_comb begin
+      mem_qWeB = 1'b0;
+      mem_qNextB = mem_qVotedB;
+      if (!gate_clockB) begin
+            mem_qNextB = mem_nB; mem_qWeB = 1'b1;
         end
     end
     always_ff @(posedge clk_iB or negedge rst_niB) begin
         if(~rst_niB) begin
             mem_qB <= {FifoDepth{dtype'('0)}};
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          mem_qB <= mem_qVotedB;
-          if (!gate_clockB) begin
-            mem_qB <= mem_nB;
+        end else begin
+          if (mem_qWeB | mem_qTmrErrorB) mem_qB <= mem_qWeB ? mem_qNextB : mem_qVotedB;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    dtype [FifoDepth - 1:0] mem_qNextC;
+    logic mem_qWeC;
+    always_comb begin
+      mem_qWeC = 1'b0;
+      mem_qNextC = mem_qVotedC;
+      if (!gate_clockC) begin
+            mem_qNextC = mem_nC; mem_qWeC = 1'b1;
         end
     end
     always_ff @(posedge clk_iC or negedge rst_niC) begin
         if(~rst_niC) begin
             mem_qC <= {FifoDepth{dtype'('0)}};
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          mem_qC <= mem_qVotedC;
-          if (!gate_clockC) begin
-            mem_qC <= mem_nC;
-        end
+        end else begin
+          if (mem_qWeC | mem_qTmrErrorC) mem_qC <= mem_qWeC ? mem_qNextC : mem_qVotedC;
         end
     end
   assign tmrErrorA = |{mem_qTmrErrorA, read_pointer_qTmrErrorA, status_cnt_qTmrErrorA, write_pointer_qTmrErrorA};

@@ -97,26 +97,26 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   always_comb begin
     obi_rsp_oA         = '0;
     obi_rsp_oA.r.rdata = rsp_dataA;
-    obi_rsp_oA.r.rid   = id_qVotedA;
+    obi_rsp_oA.r.rid   = (id_qTmrErrorA ? id_qVotedA : id_qA);
     obi_rsp_oA.r.err   = errA;
     obi_rsp_oA.gnt     = obi_req_iA.req;
-    obi_rsp_oA.rvalid  = valid_qVotedA;
+    obi_rsp_oA.rvalid  = (valid_qTmrErrorA ? valid_qVotedA : valid_qA);
   end
   always_comb begin
     obi_rsp_oB         = '0;
     obi_rsp_oB.r.rdata = rsp_dataB;
-    obi_rsp_oB.r.rid   = id_qVotedB;
+    obi_rsp_oB.r.rid   = (id_qTmrErrorB ? id_qVotedB : id_qB);
     obi_rsp_oB.r.err   = errB;
     obi_rsp_oB.gnt     = obi_req_iB.req;
-    obi_rsp_oB.rvalid  = valid_qVotedB;
+    obi_rsp_oB.rvalid  = (valid_qTmrErrorB ? valid_qVotedB : valid_qB);
   end
   always_comb begin
     obi_rsp_oC         = '0;
     obi_rsp_oC.r.rdata = rsp_dataC;
-    obi_rsp_oC.r.rid   = id_qVotedC;
+    obi_rsp_oC.r.rid   = (id_qTmrErrorC ? id_qVotedC : id_qC);
     obi_rsp_oC.r.err   = errC;
     obi_rsp_oC.gnt     = obi_req_iC.req;
-    obi_rsp_oC.rvalid  = valid_qVotedC;
+    obi_rsp_oC.rvalid  = (valid_qTmrErrorC ? valid_qVotedC : valid_qC);
   end
   // id, valid and address handling
   assign id_dA         = obi_req_iA.a.aid;
@@ -136,189 +136,315 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   assign req_dC        = obi_req_iC.req;
   // FF for the obi rsp signals (id and valid)
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [ObiCfg.IdWidth-1:0] id_qNextA;
+  logic id_qWeA;
+  always_comb begin
+    id_qWeA = 1'b0;
+    id_qNextA = id_qVotedA;
+    begin                                                                   
+      id_qNextA = (id_dA); id_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       id_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      id_qA <= id_qVotedA;
-      begin                                                                   
-      id_qA <= (id_dA);                                                                  
-    end
+    end else begin
+      if (id_qWeA | id_qTmrErrorA) id_qA <= id_qWeA ? id_qNextA : id_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [ObiCfg.IdWidth-1:0] id_qNextB;
+  logic id_qWeB;
+  always_comb begin
+    id_qWeB = 1'b0;
+    id_qNextB = id_qVotedB;
+    begin                                                                   
+      id_qNextB = (id_dB); id_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       id_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      id_qB <= id_qVotedB;
-      begin                                                                   
-      id_qB <= (id_dB);                                                                  
-    end
+    end else begin
+      if (id_qWeB | id_qTmrErrorB) id_qB <= id_qWeB ? id_qNextB : id_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [ObiCfg.IdWidth-1:0] id_qNextC;
+  logic id_qWeC;
+  always_comb begin
+    id_qWeC = 1'b0;
+    id_qNextC = id_qVotedC;
+    begin                                                                   
+      id_qNextC = (id_dC); id_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       id_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      id_qC <= id_qVotedC;
-      begin                                                                   
-      id_qC <= (id_dC);                                                                  
-    end
+    end else begin
+      if (id_qWeC | id_qTmrErrorC) id_qC <= id_qWeC ? id_qNextC : id_qVotedC;
     end                                                                              
   end               // 5 Bits
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic valid_qNextA;
+  logic valid_qWeA;
+  always_comb begin
+    valid_qWeA = 1'b0;
+    valid_qNextA = valid_qVotedA;
+    begin                                                                   
+      valid_qNextA = (valid_dA); valid_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       valid_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      valid_qA <= valid_qVotedA;
-      begin                                                                   
-      valid_qA <= (valid_dA);                                                                  
-    end
+    end else begin
+      if (valid_qWeA | valid_qTmrErrorA) valid_qA <= valid_qWeA ? valid_qNextA : valid_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic valid_qNextB;
+  logic valid_qWeB;
+  always_comb begin
+    valid_qWeB = 1'b0;
+    valid_qNextB = valid_qVotedB;
+    begin                                                                   
+      valid_qNextB = (valid_dB); valid_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       valid_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      valid_qB <= valid_qVotedB;
-      begin                                                                   
-      valid_qB <= (valid_dB);                                                                  
-    end
+    end else begin
+      if (valid_qWeB | valid_qTmrErrorB) valid_qB <= valid_qWeB ? valid_qNextB : valid_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic valid_qNextC;
+  logic valid_qWeC;
+  always_comb begin
+    valid_qWeC = 1'b0;
+    valid_qNextC = valid_qVotedC;
+    begin                                                                   
+      valid_qNextC = (valid_dC); valid_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       valid_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      valid_qC <= valid_qVotedC;
-      begin                                                                   
-      valid_qC <= (valid_dC);                                                                  
-    end
+    end else begin
+      if (valid_qWeC | valid_qTmrErrorC) valid_qC <= valid_qWeC ? valid_qNextC : valid_qVotedC;
     end                                                                              
   end         // 1 Bit
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [AddressBits-1:0] word_addr_qNextA;
+  logic word_addr_qWeA;
+  always_comb begin
+    word_addr_qWeA = 1'b0;
+    word_addr_qNextA = word_addr_qVotedA;
+    begin                                                                   
+      word_addr_qNextA = (word_addr_dA); word_addr_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       word_addr_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      word_addr_qA <= word_addr_qVotedA;
-      begin                                                                   
-      word_addr_qA <= (word_addr_dA);                                                                  
-    end
+    end else begin
+      if (word_addr_qWeA | word_addr_qTmrErrorA) word_addr_qA <= word_addr_qWeA ? word_addr_qNextA : word_addr_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [AddressBits-1:0] word_addr_qNextB;
+  logic word_addr_qWeB;
+  always_comb begin
+    word_addr_qWeB = 1'b0;
+    word_addr_qNextB = word_addr_qVotedB;
+    begin                                                                   
+      word_addr_qNextB = (word_addr_dB); word_addr_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       word_addr_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      word_addr_qB <= word_addr_qVotedB;
-      begin                                                                   
-      word_addr_qB <= (word_addr_dB);                                                                  
-    end
+    end else begin
+      if (word_addr_qWeB | word_addr_qTmrErrorB) word_addr_qB <= word_addr_qWeB ? word_addr_qNextB : word_addr_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [AddressBits-1:0] word_addr_qNextC;
+  logic word_addr_qWeC;
+  always_comb begin
+    word_addr_qWeC = 1'b0;
+    word_addr_qNextC = word_addr_qVotedC;
+    begin                                                                   
+      word_addr_qNextC = (word_addr_dC); word_addr_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       word_addr_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      word_addr_qC <= word_addr_qVotedC;
-      begin                                                                   
-      word_addr_qC <= (word_addr_dC);                                                                  
-    end
+    end else begin
+      if (word_addr_qWeC | word_addr_qTmrErrorC) word_addr_qC <= word_addr_qWeC ? word_addr_qNextC : word_addr_qVotedC;
     end                                                                              
   end // #AddressBits Bits
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic we_qNextA;
+  logic we_qWeA;
+  always_comb begin
+    we_qWeA = 1'b0;
+    we_qNextA = we_qVotedA;
+    begin                                                                   
+      we_qNextA = (we_dA); we_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       we_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      we_qA <= we_qVotedA;
-      begin                                                                   
-      we_qA <= (we_dA);                                                                  
-    end
+    end else begin
+      if (we_qWeA | we_qTmrErrorA) we_qA <= we_qWeA ? we_qNextA : we_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic we_qNextB;
+  logic we_qWeB;
+  always_comb begin
+    we_qWeB = 1'b0;
+    we_qNextB = we_qVotedB;
+    begin                                                                   
+      we_qNextB = (we_dB); we_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       we_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      we_qB <= we_qVotedB;
-      begin                                                                   
-      we_qB <= (we_dB);                                                                  
-    end
+    end else begin
+      if (we_qWeB | we_qTmrErrorB) we_qB <= we_qWeB ? we_qNextB : we_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic we_qNextC;
+  logic we_qWeC;
+  always_comb begin
+    we_qWeC = 1'b0;
+    we_qNextC = we_qVotedC;
+    begin                                                                   
+      we_qNextC = (we_dC); we_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       we_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      we_qC <= we_qVotedC;
-      begin                                                                   
-      we_qC <= (we_dC);                                                                  
-    end
+    end else begin
+      if (we_qWeC | we_qTmrErrorC) we_qC <= we_qWeC ? we_qNextC : we_qVotedC;
     end                                                                              
   end               // 1 Bit
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic w_err_qNextA;
+  logic w_err_qWeA;
+  always_comb begin
+    w_err_qWeA = 1'b0;
+    w_err_qNextA = w_err_qVotedA;
+    begin                                                                   
+      w_err_qNextA = (w_err_dA); w_err_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       w_err_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      w_err_qA <= w_err_qVotedA;
-      begin                                                                   
-      w_err_qA <= (w_err_dA);                                                                  
-    end
+    end else begin
+      if (w_err_qWeA | w_err_qTmrErrorA) w_err_qA <= w_err_qWeA ? w_err_qNextA : w_err_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic w_err_qNextB;
+  logic w_err_qWeB;
+  always_comb begin
+    w_err_qWeB = 1'b0;
+    w_err_qNextB = w_err_qVotedB;
+    begin                                                                   
+      w_err_qNextB = (w_err_dB); w_err_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       w_err_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      w_err_qB <= w_err_qVotedB;
-      begin                                                                   
-      w_err_qB <= (w_err_dB);                                                                  
-    end
+    end else begin
+      if (w_err_qWeB | w_err_qTmrErrorB) w_err_qB <= w_err_qWeB ? w_err_qNextB : w_err_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic w_err_qNextC;
+  logic w_err_qWeC;
+  always_comb begin
+    w_err_qWeC = 1'b0;
+    w_err_qNextC = w_err_qVotedC;
+    begin                                                                   
+      w_err_qNextC = (w_err_dC); w_err_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       w_err_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      w_err_qC <= w_err_qVotedC;
-      begin                                                                   
-      w_err_qC <= (w_err_dC);                                                                  
-    end
+    end else begin
+      if (w_err_qWeC | w_err_qTmrErrorC) w_err_qC <= w_err_qWeC ? w_err_qNextC : w_err_qVotedC;
     end                                                                              
   end         // 1 Bit
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic req_qNextA;
+  logic req_qWeA;
+  always_comb begin
+    req_qWeA = 1'b0;
+    req_qNextA = req_qVotedA;
+    begin                                                                   
+      req_qNextA = (req_dA); req_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       req_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      req_qA <= req_qVotedA;
-      begin                                                                   
-      req_qA <= (req_dA);                                                                  
-    end
+    end else begin
+      if (req_qWeA | req_qTmrErrorA) req_qA <= req_qWeA ? req_qNextA : req_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic req_qNextB;
+  logic req_qWeB;
+  always_comb begin
+    req_qWeB = 1'b0;
+    req_qNextB = req_qVotedB;
+    begin                                                                   
+      req_qNextB = (req_dB); req_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       req_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      req_qB <= req_qVotedB;
-      begin                                                                   
-      req_qB <= (req_dB);                                                                  
-    end
+    end else begin
+      if (req_qWeB | req_qTmrErrorB) req_qB <= req_qWeB ? req_qNextB : req_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic req_qNextC;
+  logic req_qWeC;
+  always_comb begin
+    req_qWeC = 1'b0;
+    req_qNextC = req_qVotedC;
+    begin                                                                   
+      req_qNextC = (req_dC); req_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       req_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      req_qC <= req_qVotedC;
-      begin                                                                   
-      req_qC <= (req_dC);                                                                  
-    end
+    end else begin
+      if (req_qWeC | req_qTmrErrorC) req_qC <= req_qWeC ? req_qNextC : req_qVotedC;
     end                                                                              
   end             // 1 Bit
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -372,20 +498,20 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   //-- Internal updates to registers -------------------------------------------------------------
   always_comb begin : hw_updateA
     // default
-    new_regA = reg_qVotedA;
+    new_regA = (reg_qTmrErrorA ? reg_qVotedA : reg_qA);
     // Flow Control Register
-    new_regA.FCR.rx_fifo_rst = write_rxA.fifo_rst_valid ? write_rxA.fifo_rst : reg_qVotedA.FCR.rx_fifo_rst;
-    new_regA.FCR.tx_fifo_rst = write_txA.fifo_rst_valid ? write_txA.fifo_rst : reg_qVotedA.FCR.tx_fifo_rst;
-    new_regA.RHR = write_rxA.rhr_valid ? write_rxA.rhr : reg_qVotedA.RHR;
+    new_regA.FCR.rx_fifo_rst = write_rxA.fifo_rst_valid ? write_rxA.fifo_rst : (reg_qTmrErrorA ? reg_qVotedA.FCR.rx_fifo_rst : reg_qA.FCR.rx_fifo_rst);
+    new_regA.FCR.tx_fifo_rst = write_txA.fifo_rst_valid ? write_txA.fifo_rst : (reg_qTmrErrorA ? reg_qVotedA.FCR.tx_fifo_rst : reg_qA.FCR.tx_fifo_rst);
+    new_regA.RHR = write_rxA.rhr_valid ? write_rxA.rhr : (reg_qTmrErrorA ? reg_qVotedA.RHR : reg_qA.RHR);
     // Line Status Register
-    new_regA.LSR.fifo_err   = write_rxA.fifo_err_valid ? write_rxA.fifo_err   : reg_qVotedA.LSR.fifo_err;
-    new_regA.LSR.tx_empty   = write_txA.empty_valid    ? write_txA.tx_empty   : reg_qVotedA.LSR.tx_empty;
-    new_regA.LSR.thr_empty  = write_txA.thr_valid      ? write_txA.thr_empty  : reg_qVotedA.LSR.thr_empty;
-    new_regA.LSR.break_ind  = write_rxA.break_valid    ? write_rxA.break_ind  : reg_qVotedA.LSR.break_ind;
-    new_regA.LSR.frame_err  = write_rxA.frame_valid    ? write_rxA.frame_err  : reg_qVotedA.LSR.frame_err;
-    new_regA.LSR.par_err    = write_rxA.par_valid      ? write_rxA.par_err    : reg_qVotedA.LSR.par_err;
-    new_regA.LSR.data_ready = write_rxA.dr_valid       ? write_rxA.data_ready : reg_qVotedA.LSR.data_ready;
-    new_regA.LSR.overrun    = write_rxA.overrun_valid  ? write_rxA.overrun    : reg_qVotedA.LSR.overrun;
+    new_regA.LSR.fifo_err   = write_rxA.fifo_err_valid ? write_rxA.fifo_err   : (reg_qTmrErrorA ? reg_qVotedA.LSR.fifo_err : reg_qA.LSR.fifo_err);
+    new_regA.LSR.tx_empty   = write_txA.empty_valid    ? write_txA.tx_empty   : (reg_qTmrErrorA ? reg_qVotedA.LSR.tx_empty : reg_qA.LSR.tx_empty);
+    new_regA.LSR.thr_empty  = write_txA.thr_valid      ? write_txA.thr_empty  : (reg_qTmrErrorA ? reg_qVotedA.LSR.thr_empty : reg_qA.LSR.thr_empty);
+    new_regA.LSR.break_ind  = write_rxA.break_valid    ? write_rxA.break_ind  : (reg_qTmrErrorA ? reg_qVotedA.LSR.break_ind : reg_qA.LSR.break_ind);
+    new_regA.LSR.frame_err  = write_rxA.frame_valid    ? write_rxA.frame_err  : (reg_qTmrErrorA ? reg_qVotedA.LSR.frame_err : reg_qA.LSR.frame_err);
+    new_regA.LSR.par_err    = write_rxA.par_valid      ? write_rxA.par_err    : (reg_qTmrErrorA ? reg_qVotedA.LSR.par_err : reg_qA.LSR.par_err);
+    new_regA.LSR.data_ready = write_rxA.dr_valid       ? write_rxA.data_ready : (reg_qTmrErrorA ? reg_qVotedA.LSR.data_ready : reg_qA.LSR.data_ready);
+    new_regA.LSR.overrun    = write_rxA.overrun_valid  ? write_rxA.overrun    : (reg_qTmrErrorA ? reg_qVotedA.LSR.overrun : reg_qA.LSR.overrun);
     // Modem Status Register
     new_regA.MSR.cd    = reg_write_iA.modem.cd;
     new_regA.MSR.ri    = reg_write_iA.modem.ri;
@@ -399,20 +525,20 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   end
   always_comb begin : hw_updateB
     // default
-    new_regB = reg_qVotedB;
+    new_regB = (reg_qTmrErrorB ? reg_qVotedB : reg_qB);
     // Flow Control Register
-    new_regB.FCR.rx_fifo_rst = write_rxB.fifo_rst_valid ? write_rxB.fifo_rst : reg_qVotedB.FCR.rx_fifo_rst;
-    new_regB.FCR.tx_fifo_rst = write_txB.fifo_rst_valid ? write_txB.fifo_rst : reg_qVotedB.FCR.tx_fifo_rst;
-    new_regB.RHR = write_rxB.rhr_valid ? write_rxB.rhr : reg_qVotedB.RHR;
+    new_regB.FCR.rx_fifo_rst = write_rxB.fifo_rst_valid ? write_rxB.fifo_rst : (reg_qTmrErrorB ? reg_qVotedB.FCR.rx_fifo_rst : reg_qB.FCR.rx_fifo_rst);
+    new_regB.FCR.tx_fifo_rst = write_txB.fifo_rst_valid ? write_txB.fifo_rst : (reg_qTmrErrorB ? reg_qVotedB.FCR.tx_fifo_rst : reg_qB.FCR.tx_fifo_rst);
+    new_regB.RHR = write_rxB.rhr_valid ? write_rxB.rhr : (reg_qTmrErrorB ? reg_qVotedB.RHR : reg_qB.RHR);
     // Line Status Register
-    new_regB.LSR.fifo_err   = write_rxB.fifo_err_valid ? write_rxB.fifo_err   : reg_qVotedB.LSR.fifo_err;
-    new_regB.LSR.tx_empty   = write_txB.empty_valid    ? write_txB.tx_empty   : reg_qVotedB.LSR.tx_empty;
-    new_regB.LSR.thr_empty  = write_txB.thr_valid      ? write_txB.thr_empty  : reg_qVotedB.LSR.thr_empty;
-    new_regB.LSR.break_ind  = write_rxB.break_valid    ? write_rxB.break_ind  : reg_qVotedB.LSR.break_ind;
-    new_regB.LSR.frame_err  = write_rxB.frame_valid    ? write_rxB.frame_err  : reg_qVotedB.LSR.frame_err;
-    new_regB.LSR.par_err    = write_rxB.par_valid      ? write_rxB.par_err    : reg_qVotedB.LSR.par_err;
-    new_regB.LSR.data_ready = write_rxB.dr_valid       ? write_rxB.data_ready : reg_qVotedB.LSR.data_ready;
-    new_regB.LSR.overrun    = write_rxB.overrun_valid  ? write_rxB.overrun    : reg_qVotedB.LSR.overrun;
+    new_regB.LSR.fifo_err   = write_rxB.fifo_err_valid ? write_rxB.fifo_err   : (reg_qTmrErrorB ? reg_qVotedB.LSR.fifo_err : reg_qB.LSR.fifo_err);
+    new_regB.LSR.tx_empty   = write_txB.empty_valid    ? write_txB.tx_empty   : (reg_qTmrErrorB ? reg_qVotedB.LSR.tx_empty : reg_qB.LSR.tx_empty);
+    new_regB.LSR.thr_empty  = write_txB.thr_valid      ? write_txB.thr_empty  : (reg_qTmrErrorB ? reg_qVotedB.LSR.thr_empty : reg_qB.LSR.thr_empty);
+    new_regB.LSR.break_ind  = write_rxB.break_valid    ? write_rxB.break_ind  : (reg_qTmrErrorB ? reg_qVotedB.LSR.break_ind : reg_qB.LSR.break_ind);
+    new_regB.LSR.frame_err  = write_rxB.frame_valid    ? write_rxB.frame_err  : (reg_qTmrErrorB ? reg_qVotedB.LSR.frame_err : reg_qB.LSR.frame_err);
+    new_regB.LSR.par_err    = write_rxB.par_valid      ? write_rxB.par_err    : (reg_qTmrErrorB ? reg_qVotedB.LSR.par_err : reg_qB.LSR.par_err);
+    new_regB.LSR.data_ready = write_rxB.dr_valid       ? write_rxB.data_ready : (reg_qTmrErrorB ? reg_qVotedB.LSR.data_ready : reg_qB.LSR.data_ready);
+    new_regB.LSR.overrun    = write_rxB.overrun_valid  ? write_rxB.overrun    : (reg_qTmrErrorB ? reg_qVotedB.LSR.overrun : reg_qB.LSR.overrun);
     // Modem Status Register
     new_regB.MSR.cd    = reg_write_iB.modem.cd;
     new_regB.MSR.ri    = reg_write_iB.modem.ri;
@@ -426,20 +552,20 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   end
   always_comb begin : hw_updateC
     // default
-    new_regC = reg_qVotedC;
+    new_regC = (reg_qTmrErrorC ? reg_qVotedC : reg_qC);
     // Flow Control Register
-    new_regC.FCR.rx_fifo_rst = write_rxC.fifo_rst_valid ? write_rxC.fifo_rst : reg_qVotedC.FCR.rx_fifo_rst;
-    new_regC.FCR.tx_fifo_rst = write_txC.fifo_rst_valid ? write_txC.fifo_rst : reg_qVotedC.FCR.tx_fifo_rst;
-    new_regC.RHR = write_rxC.rhr_valid ? write_rxC.rhr : reg_qVotedC.RHR;
+    new_regC.FCR.rx_fifo_rst = write_rxC.fifo_rst_valid ? write_rxC.fifo_rst : (reg_qTmrErrorC ? reg_qVotedC.FCR.rx_fifo_rst : reg_qC.FCR.rx_fifo_rst);
+    new_regC.FCR.tx_fifo_rst = write_txC.fifo_rst_valid ? write_txC.fifo_rst : (reg_qTmrErrorC ? reg_qVotedC.FCR.tx_fifo_rst : reg_qC.FCR.tx_fifo_rst);
+    new_regC.RHR = write_rxC.rhr_valid ? write_rxC.rhr : (reg_qTmrErrorC ? reg_qVotedC.RHR : reg_qC.RHR);
     // Line Status Register
-    new_regC.LSR.fifo_err   = write_rxC.fifo_err_valid ? write_rxC.fifo_err   : reg_qVotedC.LSR.fifo_err;
-    new_regC.LSR.tx_empty   = write_txC.empty_valid    ? write_txC.tx_empty   : reg_qVotedC.LSR.tx_empty;
-    new_regC.LSR.thr_empty  = write_txC.thr_valid      ? write_txC.thr_empty  : reg_qVotedC.LSR.thr_empty;
-    new_regC.LSR.break_ind  = write_rxC.break_valid    ? write_rxC.break_ind  : reg_qVotedC.LSR.break_ind;
-    new_regC.LSR.frame_err  = write_rxC.frame_valid    ? write_rxC.frame_err  : reg_qVotedC.LSR.frame_err;
-    new_regC.LSR.par_err    = write_rxC.par_valid      ? write_rxC.par_err    : reg_qVotedC.LSR.par_err;
-    new_regC.LSR.data_ready = write_rxC.dr_valid       ? write_rxC.data_ready : reg_qVotedC.LSR.data_ready;
-    new_regC.LSR.overrun    = write_rxC.overrun_valid  ? write_rxC.overrun    : reg_qVotedC.LSR.overrun;
+    new_regC.LSR.fifo_err   = write_rxC.fifo_err_valid ? write_rxC.fifo_err   : (reg_qTmrErrorC ? reg_qVotedC.LSR.fifo_err : reg_qC.LSR.fifo_err);
+    new_regC.LSR.tx_empty   = write_txC.empty_valid    ? write_txC.tx_empty   : (reg_qTmrErrorC ? reg_qVotedC.LSR.tx_empty : reg_qC.LSR.tx_empty);
+    new_regC.LSR.thr_empty  = write_txC.thr_valid      ? write_txC.thr_empty  : (reg_qTmrErrorC ? reg_qVotedC.LSR.thr_empty : reg_qC.LSR.thr_empty);
+    new_regC.LSR.break_ind  = write_rxC.break_valid    ? write_rxC.break_ind  : (reg_qTmrErrorC ? reg_qVotedC.LSR.break_ind : reg_qC.LSR.break_ind);
+    new_regC.LSR.frame_err  = write_rxC.frame_valid    ? write_rxC.frame_err  : (reg_qTmrErrorC ? reg_qVotedC.LSR.frame_err : reg_qC.LSR.frame_err);
+    new_regC.LSR.par_err    = write_rxC.par_valid      ? write_rxC.par_err    : (reg_qTmrErrorC ? reg_qVotedC.LSR.par_err : reg_qC.LSR.par_err);
+    new_regC.LSR.data_ready = write_rxC.dr_valid       ? write_rxC.data_ready : (reg_qTmrErrorC ? reg_qVotedC.LSR.data_ready : reg_qC.LSR.data_ready);
+    new_regC.LSR.overrun    = write_rxC.overrun_valid  ? write_rxC.overrun    : (reg_qTmrErrorC ? reg_qVotedC.LSR.overrun : reg_qC.LSR.overrun);
     // Modem Status Register
     new_regC.MSR.cd    = reg_write_iC.modem.cd;
     new_regC.MSR.ri    = reg_write_iC.modem.ri;
@@ -454,7 +580,7 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   //-- Software updates to registers -------------------------------------------------------------
   always_comb begin
     // default
-    errA     = w_err_qVotedA;
+    errA     = (w_err_qTmrErrorA ? w_err_qVotedA : w_err_qA);
     w_err_dA = 1'b0;
     // read/write indicators
     reg_read_oA.obi_read_rhr  = 1'b0;
@@ -527,28 +653,28 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       if (~reg_qVotedA.LCR[7]) begin // DLAB = 0 Address Decode
         case (word_addr_qVotedA)
           RegAddrRHR: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.RHR;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.RHR : reg_qA.RHR);
             reg_read_oA.obi_read_rhr  = 1'b1;
           end
           RegAddrIER: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.IER;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.IER : reg_qA.IER);
           end
           RegAddrISR: begin
             rsp_dataA[RegWidth-1:0] = reg_write_iA.isr;
             reg_read_oA.obi_read_isr  = 1'b1;
           end
           RegAddrLCR: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.LCR;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.LCR : reg_qA.LCR);
           end
           RegAddrMCR: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.MCR;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.MCR : reg_qA.MCR);
           end
           RegAddrLSR: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.LSR;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.LSR : reg_qA.LSR);
             reg_read_oA.obi_read_lsr  = 1'b1;
           end
           RegAddrMSR: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.MSR;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.MSR : reg_qA.MSR);
             reg_dA.MSR = reg_write_iA.modem; // sticky bits cleared
           end
           RegAddrSPR: begin
@@ -561,10 +687,10 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       end else begin // DLAB = 1 Address Decode
         case (word_addr_qVotedA)
           RegAddrDLL: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.DLL;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.DLL : reg_qA.DLL);
           end
           RegAddrDLM: begin
-            rsp_dataA[RegWidth-1:0] = reg_qVotedA.DLM;
+            rsp_dataA[RegWidth-1:0] = (reg_qTmrErrorA ? reg_qVotedA.DLM : reg_qA.DLM);
           end
           default: begin
             errA = 1'b1;
@@ -575,7 +701,7 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   end
   always_comb begin
     // default
-    errB     = w_err_qVotedB;
+    errB     = (w_err_qTmrErrorB ? w_err_qVotedB : w_err_qB);
     w_err_dB = 1'b0;
     // read/write indicators
     reg_read_oB.obi_read_rhr  = 1'b0;
@@ -648,28 +774,28 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       if (~reg_qVotedB.LCR[7]) begin // DLAB = 0 Address Decode
         case (word_addr_qVotedB)
           RegAddrRHR: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.RHR;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.RHR : reg_qB.RHR);
             reg_read_oB.obi_read_rhr  = 1'b1;
           end
           RegAddrIER: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.IER;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.IER : reg_qB.IER);
           end
           RegAddrISR: begin
             rsp_dataB[RegWidth-1:0] = reg_write_iB.isr;
             reg_read_oB.obi_read_isr  = 1'b1;
           end
           RegAddrLCR: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.LCR;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.LCR : reg_qB.LCR);
           end
           RegAddrMCR: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.MCR;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.MCR : reg_qB.MCR);
           end
           RegAddrLSR: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.LSR;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.LSR : reg_qB.LSR);
             reg_read_oB.obi_read_lsr  = 1'b1;
           end
           RegAddrMSR: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.MSR;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.MSR : reg_qB.MSR);
             reg_dB.MSR = reg_write_iB.modem; // sticky bits cleared
           end
           RegAddrSPR: begin
@@ -682,10 +808,10 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       end else begin // DLAB = 1 Address Decode
         case (word_addr_qVotedB)
           RegAddrDLL: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.DLL;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.DLL : reg_qB.DLL);
           end
           RegAddrDLM: begin
-            rsp_dataB[RegWidth-1:0] = reg_qVotedB.DLM;
+            rsp_dataB[RegWidth-1:0] = (reg_qTmrErrorB ? reg_qVotedB.DLM : reg_qB.DLM);
           end
           default: begin
             errB = 1'b1;
@@ -696,7 +822,7 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   end
   always_comb begin
     // default
-    errC     = w_err_qVotedC;
+    errC     = (w_err_qTmrErrorC ? w_err_qVotedC : w_err_qC);
     w_err_dC = 1'b0;
     // read/write indicators
     reg_read_oC.obi_read_rhr  = 1'b0;
@@ -769,28 +895,28 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       if (~reg_qVotedC.LCR[7]) begin // DLAB = 0 Address Decode
         case (word_addr_qVotedC)
           RegAddrRHR: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.RHR;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.RHR : reg_qC.RHR);
             reg_read_oC.obi_read_rhr  = 1'b1;
           end
           RegAddrIER: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.IER;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.IER : reg_qC.IER);
           end
           RegAddrISR: begin
             rsp_dataC[RegWidth-1:0] = reg_write_iC.isr;
             reg_read_oC.obi_read_isr  = 1'b1;
           end
           RegAddrLCR: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.LCR;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.LCR : reg_qC.LCR);
           end
           RegAddrMCR: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.MCR;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.MCR : reg_qC.MCR);
           end
           RegAddrLSR: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.LSR;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.LSR : reg_qC.LSR);
             reg_read_oC.obi_read_lsr  = 1'b1;
           end
           RegAddrMSR: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.MSR;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.MSR : reg_qC.MSR);
             reg_dC.MSR = reg_write_iC.modem; // sticky bits cleared
           end
           RegAddrSPR: begin
@@ -803,10 +929,10 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       end else begin // DLAB = 1 Address Decode
         case (word_addr_qVotedC)
           RegAddrDLL: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.DLL;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.DLL : reg_qC.DLL);
           end
           RegAddrDLM: begin
-            rsp_dataC[RegWidth-1:0] = reg_qVotedC.DLM;
+            rsp_dataC[RegWidth-1:0] = (reg_qTmrErrorC ? reg_qVotedC.DLM : reg_qC.DLM);
           end
           default: begin
             errC = 1'b1;
@@ -819,34 +945,55 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   // SEQUENTIAL LOGIC //
   ////////////////////////////////////////////////////////////////////////////////////////////////
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  uart_reg_fields_t reg_qNextA;
+  logic reg_qWeA;
+  always_comb begin
+    reg_qWeA = 1'b0;
+    reg_qNextA = reg_qVotedA;
+    begin                                                                   
+      reg_qNextA = (reg_dA); reg_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       reg_qA <= (obi_uart_pkg::RegResetVal);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      reg_qA <= reg_qVotedA;
-      begin                                                                   
-      reg_qA <= (reg_dA);                                                                  
-    end
+    end else begin
+      if (reg_qWeA | reg_qTmrErrorA) reg_qA <= reg_qWeA ? reg_qNextA : reg_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  uart_reg_fields_t reg_qNextB;
+  logic reg_qWeB;
+  always_comb begin
+    reg_qWeB = 1'b0;
+    reg_qNextB = reg_qVotedB;
+    begin                                                                   
+      reg_qNextB = (reg_dB); reg_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       reg_qB <= (obi_uart_pkg::RegResetVal);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      reg_qB <= reg_qVotedB;
-      begin                                                                   
-      reg_qB <= (reg_dB);                                                                  
-    end
+    end else begin
+      if (reg_qWeB | reg_qTmrErrorB) reg_qB <= reg_qWeB ? reg_qNextB : reg_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  uart_reg_fields_t reg_qNextC;
+  logic reg_qWeC;
+  always_comb begin
+    reg_qWeC = 1'b0;
+    reg_qNextC = reg_qVotedC;
+    begin                                                                   
+      reg_qNextC = (reg_dC); reg_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       reg_qC <= (obi_uart_pkg::RegResetVal);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      reg_qC <= reg_qVotedC;
-      begin                                                                   
-      reg_qC <= (reg_dC);                                                                  
-    end
+    end else begin
+      if (reg_qWeC | reg_qTmrErrorC) reg_qC <= reg_qWeC ? reg_qNextC : reg_qVotedC;
     end                                                                              
   end
   assign tmrErrorA = |{id_qTmrErrorA, reg_qTmrErrorA, req_qTmrErrorA, valid_qTmrErrorA, w_err_qTmrErrorA, we_qTmrErrorA, word_addr_qTmrErrorA};

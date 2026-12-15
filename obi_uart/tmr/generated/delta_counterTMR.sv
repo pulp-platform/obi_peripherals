@@ -63,41 +63,62 @@ module delta_counterTMR #(
         tmrg_voter #(.T(logic)) overflow_qVoterA (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedA), .tmrErr(overflow_qTmrErrorA));
         tmrg_voter #(.T(logic)) overflow_qVoterB (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedB), .tmrErr(overflow_qTmrErrorB));
         tmrg_voter #(.T(logic)) overflow_qVoterC (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedC), .tmrErr(overflow_qTmrErrorC));
+        // tmrg-sv: next value and write enable of the registers below (SEU repair)
+        logic overflow_qNextA;
+        logic overflow_qWeA;
+        always_comb begin
+          overflow_qWeA = 1'b0;
+          overflow_qNextA = overflow_qVotedA;
+          begin
+                overflow_qNextA = overflow_dA; overflow_qWeA = 1'b1;
+            end
+        end
         always_ff @(posedge clk_iA or negedge rst_niA)
         begin
             if(!rst_niA) begin
                 overflow_qA <= 1'b0;
-            end else begin  // tmrg-sv: reload voted value (SEU repair)
-              overflow_qA <= overflow_qVotedA;
-              begin
-                overflow_qA <= overflow_dA;
+            end else begin
+              if (overflow_qWeA | overflow_qTmrErrorA) overflow_qA <= overflow_qWeA ? overflow_qNextA : overflow_qVotedA;
             end
+        end
+        // tmrg-sv: next value and write enable of the registers below (SEU repair)
+        logic overflow_qNextB;
+        logic overflow_qWeB;
+        always_comb begin
+          overflow_qWeB = 1'b0;
+          overflow_qNextB = overflow_qVotedB;
+          begin
+                overflow_qNextB = overflow_dB; overflow_qWeB = 1'b1;
             end
         end
         always_ff @(posedge clk_iB or negedge rst_niB)
         begin
             if(!rst_niB) begin
                 overflow_qB <= 1'b0;
-            end else begin  // tmrg-sv: reload voted value (SEU repair)
-              overflow_qB <= overflow_qVotedB;
-              begin
-                overflow_qB <= overflow_dB;
+            end else begin
+              if (overflow_qWeB | overflow_qTmrErrorB) overflow_qB <= overflow_qWeB ? overflow_qNextB : overflow_qVotedB;
             end
+        end
+        // tmrg-sv: next value and write enable of the registers below (SEU repair)
+        logic overflow_qNextC;
+        logic overflow_qWeC;
+        always_comb begin
+          overflow_qWeC = 1'b0;
+          overflow_qNextC = overflow_qVotedC;
+          begin
+                overflow_qNextC = overflow_dC; overflow_qWeC = 1'b1;
             end
         end
         always_ff @(posedge clk_iC or negedge rst_niC)
         begin
             if(!rst_niC) begin
                 overflow_qC <= 1'b0;
-            end else begin  // tmrg-sv: reload voted value (SEU repair)
-              overflow_qC <= overflow_qVotedC;
-              begin
-                overflow_qC <= overflow_dC;
-            end
+            end else begin
+              if (overflow_qWeC | overflow_qTmrErrorC) overflow_qC <= overflow_qWeC ? overflow_qNextC : overflow_qVotedC;
             end
         end
         always_comb begin
-            overflow_dA = overflow_qVotedA;
+            overflow_dA = (overflow_qTmrErrorA ? overflow_qVotedA : overflow_qA);
             if (clear_iA || load_iA) begin
                 overflow_dA = 1'b0;
             end else if (!overflow_qVotedA && en_iA) begin
@@ -109,7 +130,7 @@ module delta_counterTMR #(
             end
         end
         always_comb begin
-            overflow_dB = overflow_qVotedB;
+            overflow_dB = (overflow_qTmrErrorB ? overflow_qVotedB : overflow_qB);
             if (clear_iB || load_iB) begin
                 overflow_dB = 1'b0;
             end else if (!overflow_qVotedB && en_iB) begin
@@ -121,7 +142,7 @@ module delta_counterTMR #(
             end
         end
         always_comb begin
-            overflow_dC = overflow_qVotedC;
+            overflow_dC = (overflow_qTmrErrorC ? overflow_qVotedC : overflow_qC);
             if (clear_iC || load_iC) begin
                 overflow_dC = 1'b0;
             end else if (!overflow_qVotedC && en_iC) begin
@@ -151,7 +172,7 @@ module delta_counterTMR #(
     assign q_oB = counter_qVotedB[WIDTH-1:0];
     assign q_oC = counter_qVotedC[WIDTH-1:0];
     always_comb begin
-        counter_dA = counter_qVotedA;
+        counter_dA = (counter_qTmrErrorA ? counter_qVotedA : counter_qA);
         if (clear_iA) begin
             counter_dA = '0;
         end else if (load_iA) begin
@@ -165,7 +186,7 @@ module delta_counterTMR #(
         end
     end
     always_comb begin
-        counter_dB = counter_qVotedB;
+        counter_dB = (counter_qTmrErrorB ? counter_qVotedB : counter_qB);
         if (clear_iB) begin
             counter_dB = '0;
         end else if (load_iB) begin
@@ -179,7 +200,7 @@ module delta_counterTMR #(
         end
     end
     always_comb begin
-        counter_dC = counter_qVotedC;
+        counter_dC = (counter_qTmrErrorC ? counter_qVotedC : counter_qC);
         if (clear_iC) begin
             counter_dC = '0;
         end else if (load_iC) begin
@@ -192,34 +213,55 @@ module delta_counterTMR #(
             end
         end
     end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [WIDTH:0] counter_qNextA;
+    logic counter_qWeA;
+    always_comb begin
+      counter_qWeA = 1'b0;
+      counter_qNextA = counter_qVotedA;
+      begin
+           counter_qNextA = counter_dA; counter_qWeA = 1'b1;
+        end
+    end
     always_ff @(posedge clk_iA or negedge rst_niA) begin
         if (!rst_niA) begin
            counter_qA <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          counter_qA <= counter_qVotedA;
-          begin
-           counter_qA <= counter_dA;
+        end else begin
+          if (counter_qWeA | counter_qTmrErrorA) counter_qA <= counter_qWeA ? counter_qNextA : counter_qVotedA;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [WIDTH:0] counter_qNextB;
+    logic counter_qWeB;
+    always_comb begin
+      counter_qWeB = 1'b0;
+      counter_qNextB = counter_qVotedB;
+      begin
+           counter_qNextB = counter_dB; counter_qWeB = 1'b1;
         end
     end
     always_ff @(posedge clk_iB or negedge rst_niB) begin
         if (!rst_niB) begin
            counter_qB <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          counter_qB <= counter_qVotedB;
-          begin
-           counter_qB <= counter_dB;
+        end else begin
+          if (counter_qWeB | counter_qTmrErrorB) counter_qB <= counter_qWeB ? counter_qNextB : counter_qVotedB;
         end
+    end
+    // tmrg-sv: next value and write enable of the registers below (SEU repair)
+    logic [WIDTH:0] counter_qNextC;
+    logic counter_qWeC;
+    always_comb begin
+      counter_qWeC = 1'b0;
+      counter_qNextC = counter_qVotedC;
+      begin
+           counter_qNextC = counter_dC; counter_qWeC = 1'b1;
         end
     end
     always_ff @(posedge clk_iC or negedge rst_niC) begin
         if (!rst_niC) begin
            counter_qC <= '0;
-        end else begin  // tmrg-sv: reload voted value (SEU repair)
-          counter_qC <= counter_qVotedC;
-          begin
-           counter_qC <= counter_dC;
-        end
+        end else begin
+          if (counter_qWeC | counter_qTmrErrorC) counter_qC <= counter_qWeC ? counter_qNextC : counter_qVotedC;
         end
     end
   assign tmrErrorA = |{counter_qTmrErrorA, gen0TmrErrorA};

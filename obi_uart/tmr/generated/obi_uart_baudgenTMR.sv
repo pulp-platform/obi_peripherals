@@ -178,34 +178,55 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
   assign double_rate_edge_oB = count_is_doubleB & ~clear_double_qVotedB;
   assign double_rate_edge_oC = count_is_doubleC & ~clear_double_qVotedC;
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic clear_double_qNextA;
+  logic clear_double_qWeA;
+  always_comb begin
+    clear_double_qWeA = 1'b0;
+    clear_double_qNextA = clear_double_qVotedA;
+    begin                                                                   
+      clear_double_qNextA = (clear_double_dA); clear_double_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       clear_double_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      clear_double_qA <= clear_double_qVotedA;
-      begin                                                                   
-      clear_double_qA <= (clear_double_dA);                                                                  
-    end
+    end else begin
+      if (clear_double_qWeA | clear_double_qTmrErrorA) clear_double_qA <= clear_double_qWeA ? clear_double_qNextA : clear_double_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic clear_double_qNextB;
+  logic clear_double_qWeB;
+  always_comb begin
+    clear_double_qWeB = 1'b0;
+    clear_double_qNextB = clear_double_qVotedB;
+    begin                                                                   
+      clear_double_qNextB = (clear_double_dB); clear_double_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       clear_double_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      clear_double_qB <= clear_double_qVotedB;
-      begin                                                                   
-      clear_double_qB <= (clear_double_dB);                                                                  
-    end
+    end else begin
+      if (clear_double_qWeB | clear_double_qTmrErrorB) clear_double_qB <= clear_double_qWeB ? clear_double_qNextB : clear_double_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic clear_double_qNextC;
+  logic clear_double_qWeC;
+  always_comb begin
+    clear_double_qWeC = 1'b0;
+    clear_double_qNextC = clear_double_qVotedC;
+    begin                                                                   
+      clear_double_qNextC = (clear_double_dC); clear_double_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       clear_double_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      clear_double_qC <= clear_double_qVotedC;
-      begin                                                                   
-      clear_double_qC <= (clear_double_dC);                                                                  
-    end
+    end else begin
+      if (clear_double_qWeC | clear_double_qTmrErrorC) clear_double_qC <= clear_double_qWeC ? clear_double_qNextC : clear_double_qVotedC;
     end                                                                              
   end
   assign tmrErrorA = |{clear_double_qTmrErrorA, i_baudrate_countertmrErrorA, i_oversample_countertmrErrorA};

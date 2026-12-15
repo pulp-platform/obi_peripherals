@@ -238,34 +238,55 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
   assign timing_bit_center_edgeB = (timing_bit_center_dB & ~timing_bit_center_qVotedB) ? 1'b1 : 1'b0;
   assign timing_bit_center_edgeC = (timing_bit_center_dC & ~timing_bit_center_qVotedC) ? 1'b1 : 1'b0;
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic timing_bit_center_qNextA;
+  logic timing_bit_center_qWeA;
+  always_comb begin
+    timing_bit_center_qWeA = 1'b0;
+    timing_bit_center_qNextA = timing_bit_center_qVotedA;
+    begin                                                                   
+      timing_bit_center_qNextA = (timing_bit_center_dA); timing_bit_center_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       timing_bit_center_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timing_bit_center_qA <= timing_bit_center_qVotedA;
-      begin                                                                   
-      timing_bit_center_qA <= (timing_bit_center_dA);                                                                  
-    end
+    end else begin
+      if (timing_bit_center_qWeA | timing_bit_center_qTmrErrorA) timing_bit_center_qA <= timing_bit_center_qWeA ? timing_bit_center_qNextA : timing_bit_center_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic timing_bit_center_qNextB;
+  logic timing_bit_center_qWeB;
+  always_comb begin
+    timing_bit_center_qWeB = 1'b0;
+    timing_bit_center_qNextB = timing_bit_center_qVotedB;
+    begin                                                                   
+      timing_bit_center_qNextB = (timing_bit_center_dB); timing_bit_center_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       timing_bit_center_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timing_bit_center_qB <= timing_bit_center_qVotedB;
-      begin                                                                   
-      timing_bit_center_qB <= (timing_bit_center_dB);                                                                  
-    end
+    end else begin
+      if (timing_bit_center_qWeB | timing_bit_center_qTmrErrorB) timing_bit_center_qB <= timing_bit_center_qWeB ? timing_bit_center_qNextB : timing_bit_center_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic timing_bit_center_qNextC;
+  logic timing_bit_center_qWeC;
+  always_comb begin
+    timing_bit_center_qWeC = 1'b0;
+    timing_bit_center_qNextC = timing_bit_center_qVotedC;
+    begin                                                                   
+      timing_bit_center_qNextC = (timing_bit_center_dC); timing_bit_center_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       timing_bit_center_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timing_bit_center_qC <= timing_bit_center_qVotedC;
-      begin                                                                   
-      timing_bit_center_qC <= (timing_bit_center_dC);                                                                  
-    end
+    end else begin
+      if (timing_bit_center_qWeC | timing_bit_center_qTmrErrorC) timing_bit_center_qC <= timing_bit_center_qWeC ? timing_bit_center_qNextC : timing_bit_center_qVotedC;
     end                                                                              
   end
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -295,8 +316,8 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
   //----------------------------------------------------------------------------------------------
   // The Majority Filter takes 3 samples and sets filtered_rxd high if at least 2 of them are high
   always_comb begin
-    high_count_dA = high_count_qVotedA;
-    filtered_rxd_dA = filtered_rxd_qVotedA;
+    high_count_dA = (high_count_qTmrErrorA ? high_count_qVotedA : high_count_qA);
+    filtered_rxd_dA = (filtered_rxd_qTmrErrorA ? filtered_rxd_qVotedA : filtered_rxd_qA);
     // no timing lock yet, use as last sync_rxd value
     if( (state_qVotedA == RXIDLE) || (state_qVotedA == RXRESYNCHRONIZE) ) begin
       filtered_rxd_dA = sync_rxdA;
@@ -316,8 +337,8 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     end
   end
   always_comb begin
-    high_count_dB = high_count_qVotedB;
-    filtered_rxd_dB = filtered_rxd_qVotedB;
+    high_count_dB = (high_count_qTmrErrorB ? high_count_qVotedB : high_count_qB);
+    filtered_rxd_dB = (filtered_rxd_qTmrErrorB ? filtered_rxd_qVotedB : filtered_rxd_qB);
     // no timing lock yet, use as last sync_rxd value
     if( (state_qVotedB == RXIDLE) || (state_qVotedB == RXRESYNCHRONIZE) ) begin
       filtered_rxd_dB = sync_rxdB;
@@ -337,8 +358,8 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     end
   end
   always_comb begin
-    high_count_dC = high_count_qVotedC;
-    filtered_rxd_dC = filtered_rxd_qVotedC;
+    high_count_dC = (high_count_qTmrErrorC ? high_count_qVotedC : high_count_qC);
+    filtered_rxd_dC = (filtered_rxd_qTmrErrorC ? filtered_rxd_qVotedC : filtered_rxd_qC);
     // no timing lock yet, use as last sync_rxd value
     if( (state_qVotedC == RXIDLE) || (state_qVotedC == RXRESYNCHRONIZE) ) begin
       filtered_rxd_dC = sync_rxdC;
@@ -358,65 +379,107 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     end
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [1:0] high_count_qNextA;
+  logic high_count_qWeA;
+  always_comb begin
+    high_count_qWeA = 1'b0;
+    high_count_qNextA = high_count_qVotedA;
+    begin                                                                   
+      high_count_qNextA = (high_count_dA); high_count_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       high_count_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      high_count_qA <= high_count_qVotedA;
-      begin                                                                   
-      high_count_qA <= (high_count_dA);                                                                  
-    end
+    end else begin
+      if (high_count_qWeA | high_count_qTmrErrorA) high_count_qA <= high_count_qWeA ? high_count_qNextA : high_count_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [1:0] high_count_qNextB;
+  logic high_count_qWeB;
+  always_comb begin
+    high_count_qWeB = 1'b0;
+    high_count_qNextB = high_count_qVotedB;
+    begin                                                                   
+      high_count_qNextB = (high_count_dB); high_count_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       high_count_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      high_count_qB <= high_count_qVotedB;
-      begin                                                                   
-      high_count_qB <= (high_count_dB);                                                                  
-    end
+    end else begin
+      if (high_count_qWeB | high_count_qTmrErrorB) high_count_qB <= high_count_qWeB ? high_count_qNextB : high_count_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [1:0] high_count_qNextC;
+  logic high_count_qWeC;
+  always_comb begin
+    high_count_qWeC = 1'b0;
+    high_count_qNextC = high_count_qVotedC;
+    begin                                                                   
+      high_count_qNextC = (high_count_dC); high_count_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       high_count_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      high_count_qC <= high_count_qVotedC;
-      begin                                                                   
-      high_count_qC <= (high_count_dC);                                                                  
-    end
+    end else begin
+      if (high_count_qWeC | high_count_qTmrErrorC) high_count_qC <= high_count_qWeC ? high_count_qNextC : high_count_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic filtered_rxd_qNextA;
+  logic filtered_rxd_qWeA;
+  always_comb begin
+    filtered_rxd_qWeA = 1'b0;
+    filtered_rxd_qNextA = filtered_rxd_qVotedA;
+    begin                                                                   
+      filtered_rxd_qNextA = (filtered_rxd_dA); filtered_rxd_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       filtered_rxd_qA <= (1'b1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      filtered_rxd_qA <= filtered_rxd_qVotedA;
-      begin                                                                   
-      filtered_rxd_qA <= (filtered_rxd_dA);                                                                  
-    end
+    end else begin
+      if (filtered_rxd_qWeA | filtered_rxd_qTmrErrorA) filtered_rxd_qA <= filtered_rxd_qWeA ? filtered_rxd_qNextA : filtered_rxd_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic filtered_rxd_qNextB;
+  logic filtered_rxd_qWeB;
+  always_comb begin
+    filtered_rxd_qWeB = 1'b0;
+    filtered_rxd_qNextB = filtered_rxd_qVotedB;
+    begin                                                                   
+      filtered_rxd_qNextB = (filtered_rxd_dB); filtered_rxd_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       filtered_rxd_qB <= (1'b1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      filtered_rxd_qB <= filtered_rxd_qVotedB;
-      begin                                                                   
-      filtered_rxd_qB <= (filtered_rxd_dB);                                                                  
-    end
+    end else begin
+      if (filtered_rxd_qWeB | filtered_rxd_qTmrErrorB) filtered_rxd_qB <= filtered_rxd_qWeB ? filtered_rxd_qNextB : filtered_rxd_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic filtered_rxd_qNextC;
+  logic filtered_rxd_qWeC;
+  always_comb begin
+    filtered_rxd_qWeC = 1'b0;
+    filtered_rxd_qNextC = filtered_rxd_qVotedC;
+    begin                                                                   
+      filtered_rxd_qNextC = (filtered_rxd_dC); filtered_rxd_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       filtered_rxd_qC <= (1'b1);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      filtered_rxd_qC <= filtered_rxd_qVotedC;
-      begin                                                                   
-      filtered_rxd_qC <= (filtered_rxd_dC);                                                                  
-    end
+    end else begin
+      if (filtered_rxd_qWeC | filtered_rxd_qTmrErrorC) filtered_rxd_qC <= filtered_rxd_qWeC ? filtered_rxd_qNextC : filtered_rxd_qVotedC;
     end                                                                              
   end
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -488,18 +551,18 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     tl_charactersA = 4'b0001; // trigger_o
     fifo_pushA     = 1'b0; // Write
     fifo_data_iA   = '0;   // Write
-    timeout_count_dA = timeout_count_qVotedA;
+    timeout_count_dA = (timeout_count_qTmrErrorA ? timeout_count_qVotedA : timeout_count_qA);
     timeout_oA         = 1'b0; // timeout_o
-    fifo_error_index_dA = fifo_error_index_qVotedA; // FIFO Error
+    fifo_error_index_dA = (fifo_error_index_qTmrErrorA ? fifo_error_index_qVotedA : fifo_error_index_qA); // FIFO Error
     //--Register Interface------------------------------------------------------------------------
     reg_write_oA = '0;
     //--Statemachine Combinational----------------------------------------------------------------
-    state_dA       = state_qVotedA; // Pass along state
-    rsr_dA         = rsr_qVotedA;
-    bitcount_dA    = bitcount_qVotedA;
-    parity_err_dA  = parity_err_qVotedA;
-    framing_err_dA = framing_err_qVotedA;
-    break_dA       = break_qVotedA; // Break Interrupt information for Parity and Stop Bits
+    state_dA       = (state_qTmrErrorA ? state_qVotedA : state_qA); // Pass along state
+    rsr_dA         = (rsr_qTmrErrorA ? rsr_qVotedA : rsr_qA);
+    bitcount_dA    = (bitcount_qTmrErrorA ? bitcount_qVotedA : bitcount_qA);
+    parity_err_dA  = (parity_err_qTmrErrorA ? parity_err_qVotedA : parity_err_qA);
+    framing_err_dA = (framing_err_qTmrErrorA ? framing_err_qVotedA : framing_err_qA);
+    break_dA       = (break_qTmrErrorA ? break_qVotedA : break_qA); // Break Interrupt information for Parity and Stop Bits
     rsr_finishA  = 1'b0;
     par_finishA  = 1'b0;
     stop_finishA = 1'b0;
@@ -511,7 +574,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     //--RHR-Combinational-------------------------------------------------------------------------
     fifo_clearA = 1'b1;
     fifo_popA   = 1'b0;
-    rhr_full_dA = rhr_full_qVotedA;
+    rhr_full_dA = (rhr_full_qTmrErrorA ? rhr_full_qVotedA : rhr_full_qA);
     //--------------------------------------------------------------------------------------------
     // Word Length
     //--------------------------------------------------------------------------------------------
@@ -558,7 +621,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     // After rsr_finish, rsr_q is stored until the next time we are in START state
     if (state_qVotedA == RXDATA) begin
       if (timing_bit_center_edgeA & (bitcount_qVotedA <= word_len_bitsA)) begin
-        rsr_dA[bitcount_qVotedA] = filtered_rxd_qVotedA;
+        rsr_dA[bitcount_qVotedA] = (filtered_rxd_qTmrErrorA ? filtered_rxd_qVotedA : filtered_rxd_qA);
         bitcount_dA        = bitcount_qVotedA + 1;
         if (bitcount_qVotedA == word_len_bitsA) begin
           rsr_finishA = 1'b1;
@@ -576,7 +639,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           2'b00: parity_err_dA = (data_parityA == filtered_rxd_qVotedA); // Odd Parity
           2'b01: parity_err_dA = (data_parityA != filtered_rxd_qVotedA); // Even Parity
           2'b10: parity_err_dA = (~filtered_rxd_qVotedA);               // Forced 1
-          2'b11: parity_err_dA = filtered_rxd_qVotedA;                  // Forced 0
+          2'b11: parity_err_dA = (filtered_rxd_qTmrErrorA ? filtered_rxd_qVotedA : filtered_rxd_qA);                  // Forced 0
         endcase
         break_dA    = ~filtered_rxd_qVotedA;
         par_finishA = 1'b1;
@@ -691,13 +754,13 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           reg_write_oA.overrun   = 1'b1;
           reg_write_oA.overrun_valid = 1'b1;
         end
-        reg_write_oA.rhr          = rsr_qVotedA; // If full, RHR just gets overwritten
+        reg_write_oA.rhr          = (rsr_qTmrErrorA ? rsr_qVotedA : rsr_qA); // If full, RHR just gets overwritten
         reg_write_oA.rhr_valid    = 1'b1;
         rhr_full_dA               = 1'b1;
         reg_write_oA.data_ready   = 1'b1; // Set Data Ready Bit
         reg_write_oA.dr_valid     = 1'b1;
-        reg_write_oA.par_err      = parity_err_qVotedA;
-        reg_write_oA.frame_err    = framing_err_qVotedA;
+        reg_write_oA.par_err      = (parity_err_qTmrErrorA ? parity_err_qVotedA : parity_err_qA);
+        reg_write_oA.frame_err    = (framing_err_qTmrErrorA ? framing_err_qVotedA : framing_err_qA);
         reg_write_oA.break_ind    = break_interruptA;
         reg_write_oA.break_ind    = 1'b1;
         reg_write_oA.break_valid  = 1'b1;
@@ -758,7 +821,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
         end
         if (timeout_count_qVotedA == timeout_levelA) begin
           timeout_oA = 1'b1;
-          timeout_count_dA = timeout_count_qVotedA;
+          timeout_count_dA = (timeout_count_qTmrErrorA ? timeout_count_qVotedA : timeout_count_qA);
         end
       end
     end // fifo enabled
@@ -773,18 +836,18 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     tl_charactersB = 4'b0001; // trigger_o
     fifo_pushB     = 1'b0; // Write
     fifo_data_iB   = '0;   // Write
-    timeout_count_dB = timeout_count_qVotedB;
+    timeout_count_dB = (timeout_count_qTmrErrorB ? timeout_count_qVotedB : timeout_count_qB);
     timeout_oB         = 1'b0; // timeout_o
-    fifo_error_index_dB = fifo_error_index_qVotedB; // FIFO Error
+    fifo_error_index_dB = (fifo_error_index_qTmrErrorB ? fifo_error_index_qVotedB : fifo_error_index_qB); // FIFO Error
     //--Register Interface------------------------------------------------------------------------
     reg_write_oB = '0;
     //--Statemachine Combinational----------------------------------------------------------------
-    state_dB       = state_qVotedB; // Pass along state
-    rsr_dB         = rsr_qVotedB;
-    bitcount_dB    = bitcount_qVotedB;
-    parity_err_dB  = parity_err_qVotedB;
-    framing_err_dB = framing_err_qVotedB;
-    break_dB       = break_qVotedB; // Break Interrupt information for Parity and Stop Bits
+    state_dB       = (state_qTmrErrorB ? state_qVotedB : state_qB); // Pass along state
+    rsr_dB         = (rsr_qTmrErrorB ? rsr_qVotedB : rsr_qB);
+    bitcount_dB    = (bitcount_qTmrErrorB ? bitcount_qVotedB : bitcount_qB);
+    parity_err_dB  = (parity_err_qTmrErrorB ? parity_err_qVotedB : parity_err_qB);
+    framing_err_dB = (framing_err_qTmrErrorB ? framing_err_qVotedB : framing_err_qB);
+    break_dB       = (break_qTmrErrorB ? break_qVotedB : break_qB); // Break Interrupt information for Parity and Stop Bits
     rsr_finishB  = 1'b0;
     par_finishB  = 1'b0;
     stop_finishB = 1'b0;
@@ -796,7 +859,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     //--RHR-Combinational-------------------------------------------------------------------------
     fifo_clearB = 1'b1;
     fifo_popB   = 1'b0;
-    rhr_full_dB = rhr_full_qVotedB;
+    rhr_full_dB = (rhr_full_qTmrErrorB ? rhr_full_qVotedB : rhr_full_qB);
     //--------------------------------------------------------------------------------------------
     // Word Length
     //--------------------------------------------------------------------------------------------
@@ -843,7 +906,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     // After rsr_finish, rsr_q is stored until the next time we are in START state
     if (state_qVotedB == RXDATA) begin
       if (timing_bit_center_edgeB & (bitcount_qVotedB <= word_len_bitsB)) begin
-        rsr_dB[bitcount_qVotedB] = filtered_rxd_qVotedB;
+        rsr_dB[bitcount_qVotedB] = (filtered_rxd_qTmrErrorB ? filtered_rxd_qVotedB : filtered_rxd_qB);
         bitcount_dB        = bitcount_qVotedB + 1;
         if (bitcount_qVotedB == word_len_bitsB) begin
           rsr_finishB = 1'b1;
@@ -861,7 +924,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           2'b00: parity_err_dB = (data_parityB == filtered_rxd_qVotedB); // Odd Parity
           2'b01: parity_err_dB = (data_parityB != filtered_rxd_qVotedB); // Even Parity
           2'b10: parity_err_dB = (~filtered_rxd_qVotedB);               // Forced 1
-          2'b11: parity_err_dB = filtered_rxd_qVotedB;                  // Forced 0
+          2'b11: parity_err_dB = (filtered_rxd_qTmrErrorB ? filtered_rxd_qVotedB : filtered_rxd_qB);                  // Forced 0
         endcase
         break_dB    = ~filtered_rxd_qVotedB;
         par_finishB = 1'b1;
@@ -976,13 +1039,13 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           reg_write_oB.overrun   = 1'b1;
           reg_write_oB.overrun_valid = 1'b1;
         end
-        reg_write_oB.rhr          = rsr_qVotedB; // If full, RHR just gets overwritten
+        reg_write_oB.rhr          = (rsr_qTmrErrorB ? rsr_qVotedB : rsr_qB); // If full, RHR just gets overwritten
         reg_write_oB.rhr_valid    = 1'b1;
         rhr_full_dB               = 1'b1;
         reg_write_oB.data_ready   = 1'b1; // Set Data Ready Bit
         reg_write_oB.dr_valid     = 1'b1;
-        reg_write_oB.par_err      = parity_err_qVotedB;
-        reg_write_oB.frame_err    = framing_err_qVotedB;
+        reg_write_oB.par_err      = (parity_err_qTmrErrorB ? parity_err_qVotedB : parity_err_qB);
+        reg_write_oB.frame_err    = (framing_err_qTmrErrorB ? framing_err_qVotedB : framing_err_qB);
         reg_write_oB.break_ind    = break_interruptB;
         reg_write_oB.break_ind    = 1'b1;
         reg_write_oB.break_valid  = 1'b1;
@@ -1043,7 +1106,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
         end
         if (timeout_count_qVotedB == timeout_levelB) begin
           timeout_oB = 1'b1;
-          timeout_count_dB = timeout_count_qVotedB;
+          timeout_count_dB = (timeout_count_qTmrErrorB ? timeout_count_qVotedB : timeout_count_qB);
         end
       end
     end // fifo enabled
@@ -1058,18 +1121,18 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     tl_charactersC = 4'b0001; // trigger_o
     fifo_pushC     = 1'b0; // Write
     fifo_data_iC   = '0;   // Write
-    timeout_count_dC = timeout_count_qVotedC;
+    timeout_count_dC = (timeout_count_qTmrErrorC ? timeout_count_qVotedC : timeout_count_qC);
     timeout_oC         = 1'b0; // timeout_o
-    fifo_error_index_dC = fifo_error_index_qVotedC; // FIFO Error
+    fifo_error_index_dC = (fifo_error_index_qTmrErrorC ? fifo_error_index_qVotedC : fifo_error_index_qC); // FIFO Error
     //--Register Interface------------------------------------------------------------------------
     reg_write_oC = '0;
     //--Statemachine Combinational----------------------------------------------------------------
-    state_dC       = state_qVotedC; // Pass along state
-    rsr_dC         = rsr_qVotedC;
-    bitcount_dC    = bitcount_qVotedC;
-    parity_err_dC  = parity_err_qVotedC;
-    framing_err_dC = framing_err_qVotedC;
-    break_dC       = break_qVotedC; // Break Interrupt information for Parity and Stop Bits
+    state_dC       = (state_qTmrErrorC ? state_qVotedC : state_qC); // Pass along state
+    rsr_dC         = (rsr_qTmrErrorC ? rsr_qVotedC : rsr_qC);
+    bitcount_dC    = (bitcount_qTmrErrorC ? bitcount_qVotedC : bitcount_qC);
+    parity_err_dC  = (parity_err_qTmrErrorC ? parity_err_qVotedC : parity_err_qC);
+    framing_err_dC = (framing_err_qTmrErrorC ? framing_err_qVotedC : framing_err_qC);
+    break_dC       = (break_qTmrErrorC ? break_qVotedC : break_qC); // Break Interrupt information for Parity and Stop Bits
     rsr_finishC  = 1'b0;
     par_finishC  = 1'b0;
     stop_finishC = 1'b0;
@@ -1081,7 +1144,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     //--RHR-Combinational-------------------------------------------------------------------------
     fifo_clearC = 1'b1;
     fifo_popC   = 1'b0;
-    rhr_full_dC = rhr_full_qVotedC;
+    rhr_full_dC = (rhr_full_qTmrErrorC ? rhr_full_qVotedC : rhr_full_qC);
     //--------------------------------------------------------------------------------------------
     // Word Length
     //--------------------------------------------------------------------------------------------
@@ -1128,7 +1191,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
     // After rsr_finish, rsr_q is stored until the next time we are in START state
     if (state_qVotedC == RXDATA) begin
       if (timing_bit_center_edgeC & (bitcount_qVotedC <= word_len_bitsC)) begin
-        rsr_dC[bitcount_qVotedC] = filtered_rxd_qVotedC;
+        rsr_dC[bitcount_qVotedC] = (filtered_rxd_qTmrErrorC ? filtered_rxd_qVotedC : filtered_rxd_qC);
         bitcount_dC        = bitcount_qVotedC + 1;
         if (bitcount_qVotedC == word_len_bitsC) begin
           rsr_finishC = 1'b1;
@@ -1146,7 +1209,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           2'b00: parity_err_dC = (data_parityC == filtered_rxd_qVotedC); // Odd Parity
           2'b01: parity_err_dC = (data_parityC != filtered_rxd_qVotedC); // Even Parity
           2'b10: parity_err_dC = (~filtered_rxd_qVotedC);               // Forced 1
-          2'b11: parity_err_dC = filtered_rxd_qVotedC;                  // Forced 0
+          2'b11: parity_err_dC = (filtered_rxd_qTmrErrorC ? filtered_rxd_qVotedC : filtered_rxd_qC);                  // Forced 0
         endcase
         break_dC    = ~filtered_rxd_qVotedC;
         par_finishC = 1'b1;
@@ -1261,13 +1324,13 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
           reg_write_oC.overrun   = 1'b1;
           reg_write_oC.overrun_valid = 1'b1;
         end
-        reg_write_oC.rhr          = rsr_qVotedC; // If full, RHR just gets overwritten
+        reg_write_oC.rhr          = (rsr_qTmrErrorC ? rsr_qVotedC : rsr_qC); // If full, RHR just gets overwritten
         reg_write_oC.rhr_valid    = 1'b1;
         rhr_full_dC               = 1'b1;
         reg_write_oC.data_ready   = 1'b1; // Set Data Ready Bit
         reg_write_oC.dr_valid     = 1'b1;
-        reg_write_oC.par_err      = parity_err_qVotedC;
-        reg_write_oC.frame_err    = framing_err_qVotedC;
+        reg_write_oC.par_err      = (parity_err_qTmrErrorC ? parity_err_qVotedC : parity_err_qC);
+        reg_write_oC.frame_err    = (framing_err_qTmrErrorC ? framing_err_qVotedC : framing_err_qC);
         reg_write_oC.break_ind    = break_interruptC;
         reg_write_oC.break_ind    = 1'b1;
         reg_write_oC.break_valid  = 1'b1;
@@ -1328,7 +1391,7 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
         end
         if (timeout_count_qVotedC == timeout_levelC) begin
           timeout_oC = 1'b1;
-          timeout_count_dC = timeout_count_qVotedC;
+          timeout_count_dC = (timeout_count_qTmrErrorC ? timeout_count_qVotedC : timeout_count_qC);
         end
       end
     end // fifo enabled
@@ -1338,97 +1401,160 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
   ////////////////////////////////////////////////////////////////////////////////////////////////
   //--FIFO----------------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [3:0] fifo_error_index_qNextA;
+  logic fifo_error_index_qWeA;
+  always_comb begin
+    fifo_error_index_qWeA = 1'b0;
+    fifo_error_index_qNextA = fifo_error_index_qVotedA;
+    begin                                                                   
+      fifo_error_index_qNextA = (fifo_error_index_dA); fifo_error_index_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       fifo_error_index_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      fifo_error_index_qA <= fifo_error_index_qVotedA;
-      begin                                                                   
-      fifo_error_index_qA <= (fifo_error_index_dA);                                                                  
-    end
+    end else begin
+      if (fifo_error_index_qWeA | fifo_error_index_qTmrErrorA) fifo_error_index_qA <= fifo_error_index_qWeA ? fifo_error_index_qNextA : fifo_error_index_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [3:0] fifo_error_index_qNextB;
+  logic fifo_error_index_qWeB;
+  always_comb begin
+    fifo_error_index_qWeB = 1'b0;
+    fifo_error_index_qNextB = fifo_error_index_qVotedB;
+    begin                                                                   
+      fifo_error_index_qNextB = (fifo_error_index_dB); fifo_error_index_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       fifo_error_index_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      fifo_error_index_qB <= fifo_error_index_qVotedB;
-      begin                                                                   
-      fifo_error_index_qB <= (fifo_error_index_dB);                                                                  
-    end
+    end else begin
+      if (fifo_error_index_qWeB | fifo_error_index_qTmrErrorB) fifo_error_index_qB <= fifo_error_index_qWeB ? fifo_error_index_qNextB : fifo_error_index_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [3:0] fifo_error_index_qNextC;
+  logic fifo_error_index_qWeC;
+  always_comb begin
+    fifo_error_index_qWeC = 1'b0;
+    fifo_error_index_qNextC = fifo_error_index_qVotedC;
+    begin                                                                   
+      fifo_error_index_qNextC = (fifo_error_index_dC); fifo_error_index_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       fifo_error_index_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      fifo_error_index_qC <= fifo_error_index_qVotedC;
-      begin                                                                   
-      fifo_error_index_qC <= (fifo_error_index_dC);                                                                  
-    end
+    end else begin
+      if (fifo_error_index_qWeC | fifo_error_index_qTmrErrorC) fifo_error_index_qC <= fifo_error_index_qWeC ? fifo_error_index_qNextC : fifo_error_index_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [5:0] timeout_count_qNextA;
+  logic timeout_count_qWeA;
+  always_comb begin
+    timeout_count_qWeA = 1'b0;
+    timeout_count_qNextA = timeout_count_qVotedA;
+    begin                                                                   
+      timeout_count_qNextA = (timeout_count_dA); timeout_count_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       timeout_count_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timeout_count_qA <= timeout_count_qVotedA;
-      begin                                                                   
-      timeout_count_qA <= (timeout_count_dA);                                                                  
-    end
+    end else begin
+      if (timeout_count_qWeA | timeout_count_qTmrErrorA) timeout_count_qA <= timeout_count_qWeA ? timeout_count_qNextA : timeout_count_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [5:0] timeout_count_qNextB;
+  logic timeout_count_qWeB;
+  always_comb begin
+    timeout_count_qWeB = 1'b0;
+    timeout_count_qNextB = timeout_count_qVotedB;
+    begin                                                                   
+      timeout_count_qNextB = (timeout_count_dB); timeout_count_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       timeout_count_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timeout_count_qB <= timeout_count_qVotedB;
-      begin                                                                   
-      timeout_count_qB <= (timeout_count_dB);                                                                  
-    end
+    end else begin
+      if (timeout_count_qWeB | timeout_count_qTmrErrorB) timeout_count_qB <= timeout_count_qWeB ? timeout_count_qNextB : timeout_count_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [5:0] timeout_count_qNextC;
+  logic timeout_count_qWeC;
+  always_comb begin
+    timeout_count_qWeC = 1'b0;
+    timeout_count_qNextC = timeout_count_qVotedC;
+    begin                                                                   
+      timeout_count_qNextC = (timeout_count_dC); timeout_count_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       timeout_count_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      timeout_count_qC <= timeout_count_qVotedC;
-      begin                                                                   
-      timeout_count_qC <= (timeout_count_dC);                                                                  
-    end
+    end else begin
+      if (timeout_count_qWeC | timeout_count_qTmrErrorC) timeout_count_qC <= timeout_count_qWeC ? timeout_count_qNextC : timeout_count_qVotedC;
     end                                                                              
   end
   //--Write-RHR-----------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic rhr_full_qNextA;
+  logic rhr_full_qWeA;
+  always_comb begin
+    rhr_full_qWeA = 1'b0;
+    rhr_full_qNextA = rhr_full_qVotedA;
+    begin                                                                   
+      rhr_full_qNextA = (rhr_full_dA); rhr_full_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       rhr_full_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rhr_full_qA <= rhr_full_qVotedA;
-      begin                                                                   
-      rhr_full_qA <= (rhr_full_dA);                                                                  
-    end
+    end else begin
+      if (rhr_full_qWeA | rhr_full_qTmrErrorA) rhr_full_qA <= rhr_full_qWeA ? rhr_full_qNextA : rhr_full_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic rhr_full_qNextB;
+  logic rhr_full_qWeB;
+  always_comb begin
+    rhr_full_qWeB = 1'b0;
+    rhr_full_qNextB = rhr_full_qVotedB;
+    begin                                                                   
+      rhr_full_qNextB = (rhr_full_dB); rhr_full_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       rhr_full_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rhr_full_qB <= rhr_full_qVotedB;
-      begin                                                                   
-      rhr_full_qB <= (rhr_full_dB);                                                                  
-    end
+    end else begin
+      if (rhr_full_qWeB | rhr_full_qTmrErrorB) rhr_full_qB <= rhr_full_qWeB ? rhr_full_qNextB : rhr_full_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic rhr_full_qNextC;
+  logic rhr_full_qWeC;
+  always_comb begin
+    rhr_full_qWeC = 1'b0;
+    rhr_full_qNextC = rhr_full_qVotedC;
+    begin                                                                   
+      rhr_full_qNextC = (rhr_full_dC); rhr_full_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       rhr_full_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rhr_full_qC <= rhr_full_qVotedC;
-      begin                                                                   
-      rhr_full_qC <= (rhr_full_dC);                                                                  
-    end
+    end else begin
+      if (rhr_full_qWeC | rhr_full_qTmrErrorC) rhr_full_qC <= rhr_full_qWeC ? rhr_full_qNextC : rhr_full_qVotedC;
     end                                                                              
   end
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -1436,193 +1562,319 @@ module obi_uart_rxTMR import obi_uart_pkg::*; #()
   ////////////////////////////////////////////////////////////////////////////////////////////////
   //--Statelogic----------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  state_type_rx_e state_qNextA;
+  logic state_qWeA;
+  always_comb begin
+    state_qWeA = 1'b0;
+    state_qNextA = state_qVotedA;
+    begin                                                                   
+      state_qNextA = (state_dA); state_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       state_qA <= (RXIDLE);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      state_qA <= state_qVotedA;
-      begin                                                                   
-      state_qA <= (state_dA);                                                                  
-    end
+    end else begin
+      if (state_qWeA | state_qTmrErrorA) state_qA <= state_qWeA ? state_qNextA : state_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  state_type_rx_e state_qNextB;
+  logic state_qWeB;
+  always_comb begin
+    state_qWeB = 1'b0;
+    state_qNextB = state_qVotedB;
+    begin                                                                   
+      state_qNextB = (state_dB); state_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       state_qB <= (RXIDLE);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      state_qB <= state_qVotedB;
-      begin                                                                   
-      state_qB <= (state_dB);                                                                  
-    end
+    end else begin
+      if (state_qWeB | state_qTmrErrorB) state_qB <= state_qWeB ? state_qNextB : state_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  state_type_rx_e state_qNextC;
+  logic state_qWeC;
+  always_comb begin
+    state_qWeC = 1'b0;
+    state_qNextC = state_qVotedC;
+    begin                                                                   
+      state_qNextC = (state_dC); state_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       state_qC <= (RXIDLE);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      state_qC <= state_qVotedC;
-      begin                                                                   
-      state_qC <= (state_dC);                                                                  
-    end
+    end else begin
+      if (state_qWeC | state_qTmrErrorC) state_qC <= state_qWeC ? state_qNextC : state_qVotedC;
     end                                                                              
   end
   //--RSR-----------------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [7:0] rsr_qNextA;
+  logic rsr_qWeA;
+  always_comb begin
+    rsr_qWeA = 1'b0;
+    rsr_qNextA = rsr_qVotedA;
+    begin                                                                   
+      rsr_qNextA = (rsr_dA); rsr_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       rsr_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rsr_qA <= rsr_qVotedA;
-      begin                                                                   
-      rsr_qA <= (rsr_dA);                                                                  
-    end
+    end else begin
+      if (rsr_qWeA | rsr_qTmrErrorA) rsr_qA <= rsr_qWeA ? rsr_qNextA : rsr_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [7:0] rsr_qNextB;
+  logic rsr_qWeB;
+  always_comb begin
+    rsr_qWeB = 1'b0;
+    rsr_qNextB = rsr_qVotedB;
+    begin                                                                   
+      rsr_qNextB = (rsr_dB); rsr_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       rsr_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rsr_qB <= rsr_qVotedB;
-      begin                                                                   
-      rsr_qB <= (rsr_dB);                                                                  
-    end
+    end else begin
+      if (rsr_qWeB | rsr_qTmrErrorB) rsr_qB <= rsr_qWeB ? rsr_qNextB : rsr_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [7:0] rsr_qNextC;
+  logic rsr_qWeC;
+  always_comb begin
+    rsr_qWeC = 1'b0;
+    rsr_qNextC = rsr_qVotedC;
+    begin                                                                   
+      rsr_qNextC = (rsr_dC); rsr_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       rsr_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      rsr_qC <= rsr_qVotedC;
-      begin                                                                   
-      rsr_qC <= (rsr_dC);                                                                  
-    end
+    end else begin
+      if (rsr_qWeC | rsr_qTmrErrorC) rsr_qC <= rsr_qWeC ? rsr_qNextC : rsr_qVotedC;
     end                                                                              
   end
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [2:0] bitcount_qNextA;
+  logic bitcount_qWeA;
+  always_comb begin
+    bitcount_qWeA = 1'b0;
+    bitcount_qNextA = bitcount_qVotedA;
+    begin                                                                   
+      bitcount_qNextA = (bitcount_dA); bitcount_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       bitcount_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      bitcount_qA <= bitcount_qVotedA;
-      begin                                                                   
-      bitcount_qA <= (bitcount_dA);                                                                  
-    end
+    end else begin
+      if (bitcount_qWeA | bitcount_qTmrErrorA) bitcount_qA <= bitcount_qWeA ? bitcount_qNextA : bitcount_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [2:0] bitcount_qNextB;
+  logic bitcount_qWeB;
+  always_comb begin
+    bitcount_qWeB = 1'b0;
+    bitcount_qNextB = bitcount_qVotedB;
+    begin                                                                   
+      bitcount_qNextB = (bitcount_dB); bitcount_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       bitcount_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      bitcount_qB <= bitcount_qVotedB;
-      begin                                                                   
-      bitcount_qB <= (bitcount_dB);                                                                  
-    end
+    end else begin
+      if (bitcount_qWeB | bitcount_qTmrErrorB) bitcount_qB <= bitcount_qWeB ? bitcount_qNextB : bitcount_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic [2:0] bitcount_qNextC;
+  logic bitcount_qWeC;
+  always_comb begin
+    bitcount_qWeC = 1'b0;
+    bitcount_qNextC = bitcount_qVotedC;
+    begin                                                                   
+      bitcount_qNextC = (bitcount_dC); bitcount_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       bitcount_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      bitcount_qC <= bitcount_qVotedC;
-      begin                                                                   
-      bitcount_qC <= (bitcount_dC);                                                                  
-    end
+    end else begin
+      if (bitcount_qWeC | bitcount_qTmrErrorC) bitcount_qC <= bitcount_qWeC ? bitcount_qNextC : bitcount_qVotedC;
     end                                                                              
   end
   //--Parity--------------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic parity_err_qNextA;
+  logic parity_err_qWeA;
+  always_comb begin
+    parity_err_qWeA = 1'b0;
+    parity_err_qNextA = parity_err_qVotedA;
+    begin                                                                   
+      parity_err_qNextA = (parity_err_dA); parity_err_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       parity_err_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      parity_err_qA <= parity_err_qVotedA;
-      begin                                                                   
-      parity_err_qA <= (parity_err_dA);                                                                  
-    end
+    end else begin
+      if (parity_err_qWeA | parity_err_qTmrErrorA) parity_err_qA <= parity_err_qWeA ? parity_err_qNextA : parity_err_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic parity_err_qNextB;
+  logic parity_err_qWeB;
+  always_comb begin
+    parity_err_qWeB = 1'b0;
+    parity_err_qNextB = parity_err_qVotedB;
+    begin                                                                   
+      parity_err_qNextB = (parity_err_dB); parity_err_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       parity_err_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      parity_err_qB <= parity_err_qVotedB;
-      begin                                                                   
-      parity_err_qB <= (parity_err_dB);                                                                  
-    end
+    end else begin
+      if (parity_err_qWeB | parity_err_qTmrErrorB) parity_err_qB <= parity_err_qWeB ? parity_err_qNextB : parity_err_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic parity_err_qNextC;
+  logic parity_err_qWeC;
+  always_comb begin
+    parity_err_qWeC = 1'b0;
+    parity_err_qNextC = parity_err_qVotedC;
+    begin                                                                   
+      parity_err_qNextC = (parity_err_dC); parity_err_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       parity_err_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      parity_err_qC <= parity_err_qVotedC;
-      begin                                                                   
-      parity_err_qC <= (parity_err_dC);                                                                  
-    end
+    end else begin
+      if (parity_err_qWeC | parity_err_qTmrErrorC) parity_err_qC <= parity_err_qWeC ? parity_err_qNextC : parity_err_qVotedC;
     end                                                                              
   end
   //--Stop----------------------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic framing_err_qNextA;
+  logic framing_err_qWeA;
+  always_comb begin
+    framing_err_qWeA = 1'b0;
+    framing_err_qNextA = framing_err_qVotedA;
+    begin                                                                   
+      framing_err_qNextA = (framing_err_dA); framing_err_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       framing_err_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      framing_err_qA <= framing_err_qVotedA;
-      begin                                                                   
-      framing_err_qA <= (framing_err_dA);                                                                  
-    end
+    end else begin
+      if (framing_err_qWeA | framing_err_qTmrErrorA) framing_err_qA <= framing_err_qWeA ? framing_err_qNextA : framing_err_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic framing_err_qNextB;
+  logic framing_err_qWeB;
+  always_comb begin
+    framing_err_qWeB = 1'b0;
+    framing_err_qNextB = framing_err_qVotedB;
+    begin                                                                   
+      framing_err_qNextB = (framing_err_dB); framing_err_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       framing_err_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      framing_err_qB <= framing_err_qVotedB;
-      begin                                                                   
-      framing_err_qB <= (framing_err_dB);                                                                  
-    end
+    end else begin
+      if (framing_err_qWeB | framing_err_qTmrErrorB) framing_err_qB <= framing_err_qWeB ? framing_err_qNextB : framing_err_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic framing_err_qNextC;
+  logic framing_err_qWeC;
+  always_comb begin
+    framing_err_qWeC = 1'b0;
+    framing_err_qNextC = framing_err_qVotedC;
+    begin                                                                   
+      framing_err_qNextC = (framing_err_dC); framing_err_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       framing_err_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      framing_err_qC <= framing_err_qVotedC;
-      begin                                                                   
-      framing_err_qC <= (framing_err_dC);                                                                  
-    end
+    end else begin
+      if (framing_err_qWeC | framing_err_qTmrErrorC) framing_err_qC <= framing_err_qWeC ? framing_err_qNextC : framing_err_qVotedC;
     end                                                                              
   end
   //--Break-Interrupt-----------------------------------------------------------------------------
   
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic break_qNextA;
+  logic break_qWeA;
+  always_comb begin
+    break_qWeA = 1'b0;
+    break_qNextA = break_qVotedA;
+    begin                                                                   
+      break_qNextA = (break_dA); break_qWeA = 1'b1;                                                                  
+    end
+  end
   always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
     if (!rst_niA) begin                                                             
       break_qA <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      break_qA <= break_qVotedA;
-      begin                                                                   
-      break_qA <= (break_dA);                                                                  
-    end
+    end else begin
+      if (break_qWeA | break_qTmrErrorA) break_qA <= break_qWeA ? break_qNextA : break_qVotedA;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic break_qNextB;
+  logic break_qWeB;
+  always_comb begin
+    break_qWeB = 1'b0;
+    break_qNextB = break_qVotedB;
+    begin                                                                   
+      break_qNextB = (break_dB); break_qWeB = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
     if (!rst_niB) begin                                                             
       break_qB <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      break_qB <= break_qVotedB;
-      begin                                                                   
-      break_qB <= (break_dB);                                                                  
-    end
+    end else begin
+      if (break_qWeB | break_qTmrErrorB) break_qB <= break_qWeB ? break_qNextB : break_qVotedB;
     end                                                                              
+  end
+  // tmrg-sv: next value and write enable of the registers below (SEU repair)
+  logic break_qNextC;
+  logic break_qWeC;
+  always_comb begin
+    break_qWeC = 1'b0;
+    break_qNextC = break_qVotedC;
+    begin                                                                   
+      break_qNextC = (break_dC); break_qWeC = 1'b1;                                                                  
+    end
   end
   always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
     if (!rst_niC) begin                                                             
       break_qC <= ('0);                                                        
-    end else begin  // tmrg-sv: reload voted value (SEU repair)
-      break_qC <= break_qVotedC;
-      begin                                                                   
-      break_qC <= (break_dC);                                                                  
-    end
+    end else begin
+      if (break_qWeC | break_qTmrErrorC) break_qC <= break_qWeC ? break_qNextC : break_qVotedC;
     end                                                                              
   end
   assign tmrErrorA = |{bitcount_qTmrErrorA, break_qTmrErrorA, fifo_error_index_qTmrErrorA, filtered_rxd_qTmrErrorA, framing_err_qTmrErrorA, high_count_qTmrErrorA, i_countertmrErrorA, i_fifo_v3tmrErrorA, parity_err_qTmrErrorA, rhr_full_qTmrErrorA, rsr_qTmrErrorA, state_qTmrErrorA, timeout_count_qTmrErrorA, timing_bit_center_qTmrErrorA};
