@@ -8,12 +8,8 @@
 (* keep_redundancy *)
 module obi_uart_txTMR #()
 (
-  input logic  clk_iA,
-  input logic  clk_iB,
-  input logic  clk_iC,
-  input logic  rst_niA,
-  input logic  rst_niB,
-  input logic  rst_niC,
+  input logic  clk_i,
+  input logic  rst_ni,
   input logic  baud_rate_edge_iA,
   input logic  baud_rate_edge_iB,
   input logic  baud_rate_edge_iC,
@@ -54,18 +50,18 @@ module obi_uart_txTMR #()
   logic thr_full_qTmrErrorA;
   logic thr_full_qTmrErrorB;
   logic thr_full_qTmrErrorC;
-  tmrg_voter #(.T(logic)) thr_full_qVoterA (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedA), .tmrErr(thr_full_qTmrErrorA));
-  tmrg_voter #(.T(logic)) thr_full_qVoterB (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedB), .tmrErr(thr_full_qTmrErrorB));
-  tmrg_voter #(.T(logic)) thr_full_qVoterC (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedC), .tmrErr(thr_full_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) thr_full_qVoterA (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedA), .tmrErr(thr_full_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) thr_full_qVoterB (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedB), .tmrErr(thr_full_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) thr_full_qVoterC (.inA(thr_full_qA), .inB(thr_full_qB), .inC(thr_full_qC), .out(thr_full_qVotedC), .tmrErr(thr_full_qTmrErrorC));
   //--Statemachine-Transition-Signals-------------------------------------------------------------
   state_type_tx_e state_qA, state_qB, state_qC, state_dA, state_dB, state_dC;
   state_type_tx_e state_qVotedA, state_qVotedB, state_qVotedC;
   logic state_qTmrErrorA;
   logic state_qTmrErrorB;
   logic state_qTmrErrorC;
-  tmrg_voter #(.T(state_type_tx_e)) state_qVoterA (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedA), .tmrErr(state_qTmrErrorA));
-  tmrg_voter #(.T(state_type_tx_e)) state_qVoterB (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedB), .tmrErr(state_qTmrErrorB));
-  tmrg_voter #(.T(state_type_tx_e)) state_qVoterC (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedC), .tmrErr(state_qTmrErrorC));
+  tmrg_voter_obi #(.T(state_type_tx_e)) state_qVoterA (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedA), .tmrErr(state_qTmrErrorA));
+  tmrg_voter_obi #(.T(state_type_tx_e)) state_qVoterB (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedB), .tmrErr(state_qTmrErrorB));
+  tmrg_voter_obi #(.T(state_type_tx_e)) state_qVoterC (.inA(state_qA), .inB(state_qB), .inC(state_qC), .out(state_qVotedC), .tmrErr(state_qTmrErrorC));
   logic [2:0] word_len_bitsA, word_len_bitsB, word_len_bitsC;
   logic [7:0] word_len_maskA, word_len_maskB, word_len_maskC;
   //--Statemachine-TSR-Signals--------------------------------------------------------------------
@@ -76,25 +72,25 @@ module obi_uart_txTMR #()
   logic tsr_qTmrErrorA;
   logic tsr_qTmrErrorB;
   logic tsr_qTmrErrorC;
-  tmrg_voter #(.T(logic [7:0])) tsr_qVoterA (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedA), .tmrErr(tsr_qTmrErrorA));
-  tmrg_voter #(.T(logic [7:0])) tsr_qVoterB (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedB), .tmrErr(tsr_qTmrErrorB));
-  tmrg_voter #(.T(logic [7:0])) tsr_qVoterC (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedC), .tmrErr(tsr_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic [7:0])) tsr_qVoterA (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedA), .tmrErr(tsr_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic [7:0])) tsr_qVoterB (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedB), .tmrErr(tsr_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic [7:0])) tsr_qVoterC (.inA(tsr_qA), .inB(tsr_qB), .inC(tsr_qC), .out(tsr_qVotedC), .tmrErr(tsr_qTmrErrorC));
   logic [2:0] tsr_count_qA, tsr_count_qB, tsr_count_qC, tsr_count_dA, tsr_count_dB, tsr_count_dC;
   logic [2:0] tsr_count_qVotedA, tsr_count_qVotedB, tsr_count_qVotedC;
   logic tsr_count_qTmrErrorA;
   logic tsr_count_qTmrErrorB;
   logic tsr_count_qTmrErrorC;
-  tmrg_voter #(.T(logic [2:0])) tsr_count_qVoterA (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedA), .tmrErr(tsr_count_qTmrErrorA));
-  tmrg_voter #(.T(logic [2:0])) tsr_count_qVoterB (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedB), .tmrErr(tsr_count_qTmrErrorB));
-  tmrg_voter #(.T(logic [2:0])) tsr_count_qVoterC (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedC), .tmrErr(tsr_count_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic [2:0])) tsr_count_qVoterA (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedA), .tmrErr(tsr_count_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic [2:0])) tsr_count_qVoterB (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedB), .tmrErr(tsr_count_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic [2:0])) tsr_count_qVoterC (.inA(tsr_count_qA), .inB(tsr_count_qB), .inC(tsr_count_qC), .out(tsr_count_qVotedC), .tmrErr(tsr_count_qTmrErrorC));
   logic txd_qA, txd_qB, txd_qC, txd_dA, txd_dB, txd_dC;
   logic txd_qVotedA, txd_qVotedB, txd_qVotedC;
   logic txd_qTmrErrorA;
   logic txd_qTmrErrorB;
   logic txd_qTmrErrorC;
-  tmrg_voter #(.T(logic)) txd_qVoterA (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedA), .tmrErr(txd_qTmrErrorA));
-  tmrg_voter #(.T(logic)) txd_qVoterB (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedB), .tmrErr(txd_qTmrErrorB));
-  tmrg_voter #(.T(logic)) txd_qVoterC (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedC), .tmrErr(txd_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) txd_qVoterA (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedA), .tmrErr(txd_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) txd_qVoterB (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedB), .tmrErr(txd_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) txd_qVoterC (.inA(txd_qA), .inB(txd_qB), .inC(txd_qC), .out(txd_qVotedC), .tmrErr(txd_qTmrErrorC));
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // FIFO Instantiation //
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -104,12 +100,8 @@ module obi_uart_txTMR #()
     .DATA_WIDTH  (8),
     .DEPTH       (16)
   ) i_fifo_v3 (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .flush_iA(fifo_clearA),
     .flush_iB(fifo_clearB),
     .flush_iC(fifo_clearC),  // flush the queue
@@ -699,8 +691,8 @@ module obi_uart_txTMR #()
       thr_full_qNextA = (thr_full_dA); thr_full_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       thr_full_qA <= ('0);                                                        
     end else begin
       if (thr_full_qWeA | thr_full_qTmrErrorA) thr_full_qA <= thr_full_qWeA ? thr_full_qNextA : thr_full_qVotedA;
@@ -716,8 +708,8 @@ module obi_uart_txTMR #()
       thr_full_qNextB = (thr_full_dB); thr_full_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       thr_full_qB <= ('0);                                                        
     end else begin
       if (thr_full_qWeB | thr_full_qTmrErrorB) thr_full_qB <= thr_full_qWeB ? thr_full_qNextB : thr_full_qVotedB;
@@ -733,8 +725,8 @@ module obi_uart_txTMR #()
       thr_full_qNextC = (thr_full_dC); thr_full_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       thr_full_qC <= ('0);                                                        
     end else begin
       if (thr_full_qWeC | thr_full_qTmrErrorC) thr_full_qC <= thr_full_qWeC ? thr_full_qNextC : thr_full_qVotedC;
@@ -751,8 +743,8 @@ module obi_uart_txTMR #()
       tsr_qNextA = (tsr_dA); tsr_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_qA <= ('0);                                                        
     end else begin
       if (tsr_qWeA | tsr_qTmrErrorA) tsr_qA <= tsr_qWeA ? tsr_qNextA : tsr_qVotedA;
@@ -768,8 +760,8 @@ module obi_uart_txTMR #()
       tsr_qNextB = (tsr_dB); tsr_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_qB <= ('0);                                                        
     end else begin
       if (tsr_qWeB | tsr_qTmrErrorB) tsr_qB <= tsr_qWeB ? tsr_qNextB : tsr_qVotedB;
@@ -785,8 +777,8 @@ module obi_uart_txTMR #()
       tsr_qNextC = (tsr_dC); tsr_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_qC <= ('0);                                                        
     end else begin
       if (tsr_qWeC | tsr_qTmrErrorC) tsr_qC <= tsr_qWeC ? tsr_qNextC : tsr_qVotedC;
@@ -803,8 +795,8 @@ module obi_uart_txTMR #()
       tsr_count_qNextA = (tsr_count_dA); tsr_count_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_count_qA <= ('0);                                                        
     end else begin
       if (tsr_count_qWeA | tsr_count_qTmrErrorA) tsr_count_qA <= tsr_count_qWeA ? tsr_count_qNextA : tsr_count_qVotedA;
@@ -820,8 +812,8 @@ module obi_uart_txTMR #()
       tsr_count_qNextB = (tsr_count_dB); tsr_count_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_count_qB <= ('0);                                                        
     end else begin
       if (tsr_count_qWeB | tsr_count_qTmrErrorB) tsr_count_qB <= tsr_count_qWeB ? tsr_count_qNextB : tsr_count_qVotedB;
@@ -837,8 +829,8 @@ module obi_uart_txTMR #()
       tsr_count_qNextC = (tsr_count_dC); tsr_count_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       tsr_count_qC <= ('0);                                                        
     end else begin
       if (tsr_count_qWeC | tsr_count_qTmrErrorC) tsr_count_qC <= tsr_count_qWeC ? tsr_count_qNextC : tsr_count_qVotedC;
@@ -855,8 +847,8 @@ module obi_uart_txTMR #()
       txd_qNextA = (txd_dA); txd_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       txd_qA <= ('1);                                                        
     end else begin
       if (txd_qWeA | txd_qTmrErrorA) txd_qA <= txd_qWeA ? txd_qNextA : txd_qVotedA;
@@ -872,8 +864,8 @@ module obi_uart_txTMR #()
       txd_qNextB = (txd_dB); txd_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       txd_qB <= ('1);                                                        
     end else begin
       if (txd_qWeB | txd_qTmrErrorB) txd_qB <= txd_qWeB ? txd_qNextB : txd_qVotedB;
@@ -889,8 +881,8 @@ module obi_uart_txTMR #()
       txd_qNextC = (txd_dC); txd_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       txd_qC <= ('1);                                                        
     end else begin
       if (txd_qWeC | txd_qTmrErrorC) txd_qC <= txd_qWeC ? txd_qNextC : txd_qVotedC;
@@ -907,8 +899,8 @@ module obi_uart_txTMR #()
       state_qNextA = (state_dA); state_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       state_qA <= (TXIDLE);                                                        
     end else begin
       if (state_qWeA | state_qTmrErrorA) state_qA <= state_qWeA ? state_qNextA : state_qVotedA;
@@ -924,8 +916,8 @@ module obi_uart_txTMR #()
       state_qNextB = (state_dB); state_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       state_qB <= (TXIDLE);                                                        
     end else begin
       if (state_qWeB | state_qTmrErrorB) state_qB <= state_qWeB ? state_qNextB : state_qVotedB;
@@ -941,8 +933,8 @@ module obi_uart_txTMR #()
       state_qNextC = (state_dC); state_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       state_qC <= (TXIDLE);                                                        
     end else begin
       if (state_qWeC | state_qTmrErrorC) state_qC <= state_qWeC ? state_qNextC : state_qVotedC;

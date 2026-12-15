@@ -14,12 +14,8 @@ module fifo_v3TMR #(
     // DO NOT OVERWRITE THIS PARAMETER
     parameter int unsigned ADDR_DEPTH   = (DEPTH > 1) ? $clog2(DEPTH) : 1
 )(
-    input  logic  clk_iA,
-    input  logic  clk_iB,
-    input  logic  clk_iC,            // Clock
-    input  logic  rst_niA,
-    input  logic  rst_niB,
-    input  logic  rst_niC,           // Asynchronous reset active low
+    input  logic  clk_i,            // Clock
+    input  logic  rst_ni,           // Asynchronous reset active low
     input  logic  flush_iA,
     input  logic  flush_iB,
     input  logic  flush_iC,          // flush the queue
@@ -70,12 +66,12 @@ module fifo_v3TMR #(
     logic write_pointer_qTmrErrorA;
     logic write_pointer_qTmrErrorB;
     logic write_pointer_qTmrErrorC;
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterA (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedA), .tmrErr(read_pointer_qTmrErrorA));
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterB (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedB), .tmrErr(read_pointer_qTmrErrorB));
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterC (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedC), .tmrErr(read_pointer_qTmrErrorC));
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterA (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedA), .tmrErr(write_pointer_qTmrErrorA));
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterB (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedB), .tmrErr(write_pointer_qTmrErrorB));
-    tmrg_voter #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterC (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedC), .tmrErr(write_pointer_qTmrErrorC));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterA (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedA), .tmrErr(read_pointer_qTmrErrorA));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterB (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedB), .tmrErr(read_pointer_qTmrErrorB));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) read_pointer_qVoterC (.inA(read_pointer_qA), .inB(read_pointer_qB), .inC(read_pointer_qC), .out(read_pointer_qVotedC), .tmrErr(read_pointer_qTmrErrorC));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterA (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedA), .tmrErr(write_pointer_qTmrErrorA));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterB (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedB), .tmrErr(write_pointer_qTmrErrorB));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH - 1:0])) write_pointer_qVoterC (.inA(write_pointer_qA), .inB(write_pointer_qB), .inC(write_pointer_qC), .out(write_pointer_qVotedC), .tmrErr(write_pointer_qTmrErrorC));
     // keep a counter to keep track of the current queue status
     // this integer will be truncated by the synthesis tool
     logic [ADDR_DEPTH:0] status_cnt_nA, status_cnt_nB, status_cnt_nC, status_cnt_qA, status_cnt_qB, status_cnt_qC;
@@ -83,18 +79,18 @@ module fifo_v3TMR #(
     logic status_cnt_qTmrErrorA;
     logic status_cnt_qTmrErrorB;
     logic status_cnt_qTmrErrorC;
-    tmrg_voter #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterA (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedA), .tmrErr(status_cnt_qTmrErrorA));
-    tmrg_voter #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterB (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedB), .tmrErr(status_cnt_qTmrErrorB));
-    tmrg_voter #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterC (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedC), .tmrErr(status_cnt_qTmrErrorC));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterA (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedA), .tmrErr(status_cnt_qTmrErrorA));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterB (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedB), .tmrErr(status_cnt_qTmrErrorB));
+    tmrg_voter_obi #(.T(logic [ADDR_DEPTH:0])) status_cnt_qVoterC (.inA(status_cnt_qA), .inB(status_cnt_qB), .inC(status_cnt_qC), .out(status_cnt_qVotedC), .tmrErr(status_cnt_qTmrErrorC));
     // actual memory
     dtype [FifoDepth - 1:0] mem_nA, mem_nB, mem_nC, mem_qA, mem_qB, mem_qC;
     dtype [FifoDepth - 1:0] mem_qVotedA, mem_qVotedB, mem_qVotedC;
     logic mem_qTmrErrorA;
     logic mem_qTmrErrorB;
     logic mem_qTmrErrorC;
-    tmrg_voter #(.T(dtype [FifoDepth - 1:0])) mem_qVoterA (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedA), .tmrErr(mem_qTmrErrorA));
-    tmrg_voter #(.T(dtype [FifoDepth - 1:0])) mem_qVoterB (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedB), .tmrErr(mem_qTmrErrorB));
-    tmrg_voter #(.T(dtype [FifoDepth - 1:0])) mem_qVoterC (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedC), .tmrErr(mem_qTmrErrorC));
+    tmrg_voter_obi #(.T(dtype [FifoDepth - 1:0])) mem_qVoterA (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedA), .tmrErr(mem_qTmrErrorA));
+    tmrg_voter_obi #(.T(dtype [FifoDepth - 1:0])) mem_qVoterB (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedB), .tmrErr(mem_qTmrErrorB));
+    tmrg_voter_obi #(.T(dtype [FifoDepth - 1:0])) mem_qVoterC (.inA(mem_qA), .inB(mem_qB), .inC(mem_qC), .out(mem_qVotedC), .tmrErr(mem_qTmrErrorC));
     assign usage_oA = status_cnt_qVotedA[ADDR_DEPTH-1:0];
     assign usage_oB = status_cnt_qVotedB[ADDR_DEPTH-1:0];
     assign usage_oC = status_cnt_qVotedC[ADDR_DEPTH-1:0];
@@ -283,8 +279,8 @@ module fifo_v3TMR #(
             end
         end
     end
-    always_ff @(posedge clk_iA or negedge rst_niA) begin
-        if(~rst_niA) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             read_pointer_qA  <= '0;
             write_pointer_qA <= '0;
             status_cnt_qA    <= '0;
@@ -320,8 +316,8 @@ module fifo_v3TMR #(
             end
         end
     end
-    always_ff @(posedge clk_iB or negedge rst_niB) begin
-        if(~rst_niB) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             read_pointer_qB  <= '0;
             write_pointer_qB <= '0;
             status_cnt_qB    <= '0;
@@ -357,8 +353,8 @@ module fifo_v3TMR #(
             end
         end
     end
-    always_ff @(posedge clk_iC or negedge rst_niC) begin
-        if(~rst_niC) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             read_pointer_qC  <= '0;
             write_pointer_qC <= '0;
             status_cnt_qC    <= '0;
@@ -378,8 +374,8 @@ module fifo_v3TMR #(
             mem_qNextA = mem_nA; mem_qWeA = 1'b1;
         end
     end
-    always_ff @(posedge clk_iA or negedge rst_niA) begin
-        if(~rst_niA) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             mem_qA <= {FifoDepth{dtype'('0)}};
         end else begin
           if (mem_qWeA | mem_qTmrErrorA) mem_qA <= mem_qWeA ? mem_qNextA : mem_qVotedA;
@@ -395,8 +391,8 @@ module fifo_v3TMR #(
             mem_qNextB = mem_nB; mem_qWeB = 1'b1;
         end
     end
-    always_ff @(posedge clk_iB or negedge rst_niB) begin
-        if(~rst_niB) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             mem_qB <= {FifoDepth{dtype'('0)}};
         end else begin
           if (mem_qWeB | mem_qTmrErrorB) mem_qB <= mem_qWeB ? mem_qNextB : mem_qVotedB;
@@ -412,8 +408,8 @@ module fifo_v3TMR #(
             mem_qNextC = mem_nC; mem_qWeC = 1'b1;
         end
     end
-    always_ff @(posedge clk_iC or negedge rst_niC) begin
-        if(~rst_niC) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if(~rst_ni) begin
             mem_qC <= {FifoDepth{dtype'('0)}};
         end else begin
           if (mem_qWeC | mem_qTmrErrorC) mem_qC <= mem_qWeC ? mem_qNextC : mem_qVotedC;

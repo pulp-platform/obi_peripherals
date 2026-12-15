@@ -14,12 +14,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   /// OBI response type
   parameter type obi_rsp_t = logic
 ) (
-  input logic clk_iA,
-  input logic clk_iB,
-  input logic clk_iC,
-  input logic rst_niA,
-  input logic rst_niB,
-  input logic rst_niC,
+  input logic clk_i,
+  input logic rst_ni,
   // OBI request interface
   input obi_req_t  obi_req_iA,
   input obi_req_t  obi_req_iB,
@@ -49,50 +45,50 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   logic valid_qTmrErrorA;
   logic valid_qTmrErrorB;
   logic valid_qTmrErrorC;
-  tmrg_voter #(.T(logic)) valid_qVoterA (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedA), .tmrErr(valid_qTmrErrorA));
-  tmrg_voter #(.T(logic)) valid_qVoterB (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedB), .tmrErr(valid_qTmrErrorB));
-  tmrg_voter #(.T(logic)) valid_qVoterC (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedC), .tmrErr(valid_qTmrErrorC));         // delayed for the response phase
+  tmrg_voter_obi #(.T(logic)) valid_qVoterA (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedA), .tmrErr(valid_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) valid_qVoterB (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedB), .tmrErr(valid_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) valid_qVoterC (.inA(valid_qA), .inB(valid_qB), .inC(valid_qC), .out(valid_qVotedC), .tmrErr(valid_qTmrErrorC));         // delayed for the response phase
   logic                        errA, errB, errC;
   logic                        w_err_dA, w_err_dB, w_err_dC, w_err_qA, w_err_qB, w_err_qC;
   logic w_err_qVotedA, w_err_qVotedB, w_err_qVotedC;
   logic w_err_qTmrErrorA;
   logic w_err_qTmrErrorB;
   logic w_err_qTmrErrorC;
-  tmrg_voter #(.T(logic)) w_err_qVoterA (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedA), .tmrErr(w_err_qTmrErrorA));
-  tmrg_voter #(.T(logic)) w_err_qVoterB (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedB), .tmrErr(w_err_qTmrErrorB));
-  tmrg_voter #(.T(logic)) w_err_qVoterC (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedC), .tmrErr(w_err_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) w_err_qVoterA (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedA), .tmrErr(w_err_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) w_err_qVoterB (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedB), .tmrErr(w_err_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) w_err_qVoterC (.inA(w_err_qA), .inB(w_err_qB), .inC(w_err_qC), .out(w_err_qVotedC), .tmrErr(w_err_qTmrErrorC));
   logic [AddressBits-1:0]      word_addr_dA, word_addr_dB, word_addr_dC, word_addr_qA, word_addr_qB, word_addr_qC;
   logic [AddressBits-1:0] word_addr_qVotedA, word_addr_qVotedB, word_addr_qVotedC;
   logic word_addr_qTmrErrorA;
   logic word_addr_qTmrErrorB;
   logic word_addr_qTmrErrorC;
-  tmrg_voter #(.T(logic [AddressBits-1:0])) word_addr_qVoterA (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedA), .tmrErr(word_addr_qTmrErrorA));
-  tmrg_voter #(.T(logic [AddressBits-1:0])) word_addr_qVoterB (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedB), .tmrErr(word_addr_qTmrErrorB));
-  tmrg_voter #(.T(logic [AddressBits-1:0])) word_addr_qVoterC (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedC), .tmrErr(word_addr_qTmrErrorC)); // delayed for the response phase
+  tmrg_voter_obi #(.T(logic [AddressBits-1:0])) word_addr_qVoterA (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedA), .tmrErr(word_addr_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic [AddressBits-1:0])) word_addr_qVoterB (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedB), .tmrErr(word_addr_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic [AddressBits-1:0])) word_addr_qVoterC (.inA(word_addr_qA), .inB(word_addr_qB), .inC(word_addr_qC), .out(word_addr_qVotedC), .tmrErr(word_addr_qTmrErrorC)); // delayed for the response phase
   logic [ObiCfg.IdWidth-1:0]   id_dA, id_dB, id_dC, id_qA, id_qB, id_qC;
   logic [ObiCfg.IdWidth-1:0] id_qVotedA, id_qVotedB, id_qVotedC;
   logic id_qTmrErrorA;
   logic id_qTmrErrorB;
   logic id_qTmrErrorC;
-  tmrg_voter #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterA (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedA), .tmrErr(id_qTmrErrorA));
-  tmrg_voter #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterB (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedB), .tmrErr(id_qTmrErrorB));
-  tmrg_voter #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterC (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedC), .tmrErr(id_qTmrErrorC));               // delayed for the response phase
+  tmrg_voter_obi #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterA (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedA), .tmrErr(id_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterB (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedB), .tmrErr(id_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic [ObiCfg.IdWidth-1:0])) id_qVoterC (.inA(id_qA), .inB(id_qB), .inC(id_qC), .out(id_qVotedC), .tmrErr(id_qTmrErrorC));               // delayed for the response phase
   logic                        we_dA, we_dB, we_dC, we_qA, we_qB, we_qC;
   logic we_qVotedA, we_qVotedB, we_qVotedC;
   logic we_qTmrErrorA;
   logic we_qTmrErrorB;
   logic we_qTmrErrorC;
-  tmrg_voter #(.T(logic)) we_qVoterA (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedA), .tmrErr(we_qTmrErrorA));
-  tmrg_voter #(.T(logic)) we_qVoterB (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedB), .tmrErr(we_qTmrErrorB));
-  tmrg_voter #(.T(logic)) we_qVoterC (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedC), .tmrErr(we_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) we_qVoterA (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedA), .tmrErr(we_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) we_qVoterB (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedB), .tmrErr(we_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) we_qVoterC (.inA(we_qA), .inB(we_qB), .inC(we_qC), .out(we_qVotedC), .tmrErr(we_qTmrErrorC));
   logic                        req_dA, req_dB, req_dC, req_qA, req_qB, req_qC;
   logic req_qVotedA, req_qVotedB, req_qVotedC;
   logic req_qTmrErrorA;
   logic req_qTmrErrorB;
   logic req_qTmrErrorC;
-  tmrg_voter #(.T(logic)) req_qVoterA (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedA), .tmrErr(req_qTmrErrorA));
-  tmrg_voter #(.T(logic)) req_qVoterB (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedB), .tmrErr(req_qTmrErrorB));
-  tmrg_voter #(.T(logic)) req_qVoterC (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedC), .tmrErr(req_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) req_qVoterA (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedA), .tmrErr(req_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) req_qVoterB (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedB), .tmrErr(req_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) req_qVoterC (.inA(req_qA), .inB(req_qB), .inC(req_qC), .out(req_qVotedC), .tmrErr(req_qTmrErrorC));
   // OBI rsp Assignment
   always_comb begin
     obi_rsp_oA         = '0;
@@ -146,8 +142,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       id_qNextA = (id_dA); id_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       id_qA <= ('0);                                                        
     end else begin
       if (id_qWeA | id_qTmrErrorA) id_qA <= id_qWeA ? id_qNextA : id_qVotedA;
@@ -163,8 +159,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       id_qNextB = (id_dB); id_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       id_qB <= ('0);                                                        
     end else begin
       if (id_qWeB | id_qTmrErrorB) id_qB <= id_qWeB ? id_qNextB : id_qVotedB;
@@ -180,8 +176,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       id_qNextC = (id_dC); id_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       id_qC <= ('0);                                                        
     end else begin
       if (id_qWeC | id_qTmrErrorC) id_qC <= id_qWeC ? id_qNextC : id_qVotedC;
@@ -198,8 +194,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       valid_qNextA = (valid_dA); valid_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       valid_qA <= ('0);                                                        
     end else begin
       if (valid_qWeA | valid_qTmrErrorA) valid_qA <= valid_qWeA ? valid_qNextA : valid_qVotedA;
@@ -215,8 +211,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       valid_qNextB = (valid_dB); valid_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       valid_qB <= ('0);                                                        
     end else begin
       if (valid_qWeB | valid_qTmrErrorB) valid_qB <= valid_qWeB ? valid_qNextB : valid_qVotedB;
@@ -232,8 +228,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       valid_qNextC = (valid_dC); valid_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       valid_qC <= ('0);                                                        
     end else begin
       if (valid_qWeC | valid_qTmrErrorC) valid_qC <= valid_qWeC ? valid_qNextC : valid_qVotedC;
@@ -250,8 +246,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       word_addr_qNextA = (word_addr_dA); word_addr_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       word_addr_qA <= ('0);                                                        
     end else begin
       if (word_addr_qWeA | word_addr_qTmrErrorA) word_addr_qA <= word_addr_qWeA ? word_addr_qNextA : word_addr_qVotedA;
@@ -267,8 +263,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       word_addr_qNextB = (word_addr_dB); word_addr_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       word_addr_qB <= ('0);                                                        
     end else begin
       if (word_addr_qWeB | word_addr_qTmrErrorB) word_addr_qB <= word_addr_qWeB ? word_addr_qNextB : word_addr_qVotedB;
@@ -284,8 +280,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       word_addr_qNextC = (word_addr_dC); word_addr_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       word_addr_qC <= ('0);                                                        
     end else begin
       if (word_addr_qWeC | word_addr_qTmrErrorC) word_addr_qC <= word_addr_qWeC ? word_addr_qNextC : word_addr_qVotedC;
@@ -302,8 +298,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       we_qNextA = (we_dA); we_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       we_qA <= ('0);                                                        
     end else begin
       if (we_qWeA | we_qTmrErrorA) we_qA <= we_qWeA ? we_qNextA : we_qVotedA;
@@ -319,8 +315,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       we_qNextB = (we_dB); we_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       we_qB <= ('0);                                                        
     end else begin
       if (we_qWeB | we_qTmrErrorB) we_qB <= we_qWeB ? we_qNextB : we_qVotedB;
@@ -336,8 +332,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       we_qNextC = (we_dC); we_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       we_qC <= ('0);                                                        
     end else begin
       if (we_qWeC | we_qTmrErrorC) we_qC <= we_qWeC ? we_qNextC : we_qVotedC;
@@ -354,8 +350,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       w_err_qNextA = (w_err_dA); w_err_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       w_err_qA <= ('0);                                                        
     end else begin
       if (w_err_qWeA | w_err_qTmrErrorA) w_err_qA <= w_err_qWeA ? w_err_qNextA : w_err_qVotedA;
@@ -371,8 +367,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       w_err_qNextB = (w_err_dB); w_err_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       w_err_qB <= ('0);                                                        
     end else begin
       if (w_err_qWeB | w_err_qTmrErrorB) w_err_qB <= w_err_qWeB ? w_err_qNextB : w_err_qVotedB;
@@ -388,8 +384,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       w_err_qNextC = (w_err_dC); w_err_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       w_err_qC <= ('0);                                                        
     end else begin
       if (w_err_qWeC | w_err_qTmrErrorC) w_err_qC <= w_err_qWeC ? w_err_qNextC : w_err_qVotedC;
@@ -406,8 +402,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       req_qNextA = (req_dA); req_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       req_qA <= ('0);                                                        
     end else begin
       if (req_qWeA | req_qTmrErrorA) req_qA <= req_qWeA ? req_qNextA : req_qVotedA;
@@ -423,8 +419,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       req_qNextB = (req_dB); req_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       req_qB <= ('0);                                                        
     end else begin
       if (req_qWeB | req_qTmrErrorB) req_qB <= req_qWeB ? req_qNextB : req_qVotedB;
@@ -440,8 +436,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       req_qNextC = (req_dC); req_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       req_qC <= ('0);                                                        
     end else begin
       if (req_qWeC | req_qTmrErrorC) req_qC <= req_qWeC ? req_qNextC : req_qVotedC;
@@ -455,9 +451,9 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
   logic reg_qTmrErrorA;
   logic reg_qTmrErrorB;
   logic reg_qTmrErrorC;
-  tmrg_voter #(.T(uart_reg_fields_t)) reg_qVoterA (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedA), .tmrErr(reg_qTmrErrorA));
-  tmrg_voter #(.T(uart_reg_fields_t)) reg_qVoterB (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedB), .tmrErr(reg_qTmrErrorB));
-  tmrg_voter #(.T(uart_reg_fields_t)) reg_qVoterC (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedC), .tmrErr(reg_qTmrErrorC));
+  tmrg_voter_obi #(.T(uart_reg_fields_t)) reg_qVoterA (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedA), .tmrErr(reg_qTmrErrorA));
+  tmrg_voter_obi #(.T(uart_reg_fields_t)) reg_qVoterB (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedB), .tmrErr(reg_qTmrErrorB));
+  tmrg_voter_obi #(.T(uart_reg_fields_t)) reg_qVoterC (.inA(reg_qA), .inB(reg_qB), .inC(reg_qC), .out(reg_qVotedC), .tmrErr(reg_qTmrErrorC));
   uart_reg_fields_t new_regA, new_regB, new_regC; // next value of the registers if no read/write occurs (hw update)
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // COMB LOGIC //
@@ -955,8 +951,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       reg_qNextA = (reg_dA); reg_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       reg_qA <= (obi_uart_pkg::RegResetVal);                                                        
     end else begin
       if (reg_qWeA | reg_qTmrErrorA) reg_qA <= reg_qWeA ? reg_qNextA : reg_qVotedA;
@@ -972,8 +968,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       reg_qNextB = (reg_dB); reg_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       reg_qB <= (obi_uart_pkg::RegResetVal);                                                        
     end else begin
       if (reg_qWeB | reg_qTmrErrorB) reg_qB <= reg_qWeB ? reg_qNextB : reg_qVotedB;
@@ -989,8 +985,8 @@ module obi_uart_registerTMR import obi_uart_pkg::*; #(
       reg_qNextC = (reg_dC); reg_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       reg_qC <= (obi_uart_pkg::RegResetVal);                                                        
     end else begin
       if (reg_qWeC | reg_qTmrErrorC) reg_qC <= reg_qWeC ? reg_qNextC : reg_qVotedC;

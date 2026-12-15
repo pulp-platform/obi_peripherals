@@ -47,13 +47,6 @@ module obi_uartTMR #(
   output logic tmrErrorB,
   output logic tmrErrorC
 );
-  logic clk_iA, clk_iB, clk_iC;
-  logic rst_niA, rst_niB, rst_niC;
-  logic rxd_iA, rxd_iB, rxd_iC;
-  logic cts_niA, cts_niB, cts_niC;
-  logic dsr_niA, dsr_niB, dsr_niC;
-  logic ri_niA, ri_niB, ri_niC;
-  logic cd_niA, cd_niB, cd_niC;
   logic rts_noA, rts_noB, rts_noC;
   logic rts_noTmrError;
   logic dtr_noA, dtr_noB, dtr_noC;
@@ -62,22 +55,15 @@ module obi_uartTMR #(
   logic out1_noTmrError;
   logic out2_noA, out2_noB, out2_noC;
   logic out2_noTmrError;
-  tmrg_fanout #(.T(logic)) clk_iFanout (.in(clk_i), .outA(clk_iA), .outB(clk_iB), .outC(clk_iC));
-  tmrg_fanout #(.T(logic)) rst_niFanout (.in(rst_ni), .outA(rst_niA), .outB(rst_niB), .outC(rst_niC));
-  tmrg_fanout #(.T(logic)) rxd_iFanout (.in(rxd_i), .outA(rxd_iA), .outB(rxd_iB), .outC(rxd_iC));
-  tmrg_fanout #(.T(logic)) cts_niFanout (.in(cts_ni), .outA(cts_niA), .outB(cts_niB), .outC(cts_niC));
-  tmrg_fanout #(.T(logic)) dsr_niFanout (.in(dsr_ni), .outA(dsr_niA), .outB(dsr_niB), .outC(dsr_niC));
-  tmrg_fanout #(.T(logic)) ri_niFanout (.in(ri_ni), .outA(ri_niA), .outB(ri_niB), .outC(ri_niC));
-  tmrg_fanout #(.T(logic)) cd_niFanout (.in(cd_ni), .outA(cd_niA), .outB(cd_niB), .outC(cd_niC));
-  tmrg_voter #(.T(logic)) rts_noVoter (.inA(rts_noA), .inB(rts_noB), .inC(rts_noC), .out(rts_no), .tmrErr(rts_noTmrError));
-  tmrg_voter #(.T(logic)) dtr_noVoter (.inA(dtr_noA), .inB(dtr_noB), .inC(dtr_noC), .out(dtr_no), .tmrErr(dtr_noTmrError));
-  tmrg_voter #(.T(logic)) out1_noVoter (.inA(out1_noA), .inB(out1_noB), .inC(out1_noC), .out(out1_no), .tmrErr(out1_noTmrError));
-  tmrg_voter #(.T(logic)) out2_noVoter (.inA(out2_noA), .inB(out2_noB), .inC(out2_noC), .out(out2_no), .tmrErr(out2_noTmrError));
-  // TMR constraints for tmrg-sv (see tmrg/): clock, reset and the UART pins stay single;
-  // outputs are voted and inputs fanned out at this boundary.
-  // tmrg do_not_triplicate clk_i
-  // tmrg do_not_triplicate rst_ni
-  // tmrg do_not_triplicate rxd_i
+  tmrg_voter_obi #(.T(logic)) rts_noVoter (.inA(rts_noA), .inB(rts_noB), .inC(rts_noC), .out(rts_no), .tmrErr(rts_noTmrError));
+  tmrg_voter_obi #(.T(logic)) dtr_noVoter (.inA(dtr_noA), .inB(dtr_noB), .inC(dtr_noC), .out(dtr_no), .tmrErr(dtr_noTmrError));
+  tmrg_voter_obi #(.T(logic)) out1_noVoter (.inA(out1_noA), .inB(out1_noB), .inC(out1_noC), .out(out1_no), .tmrErr(out1_noTmrError));
+  tmrg_voter_obi #(.T(logic)) out2_noVoter (.inA(out2_noA), .inB(out2_noB), .inC(out2_noC), .out(out2_no), .tmrErr(out2_noTmrError));
+  // TMR constraints for tmrg-sv (see tmrg/): clock and reset are shared by the copies, the
+  // UART pins stay single; outputs are voted here, inputs are fanned out after their
+  // synchronizer.
+  // tmrg shared clk_i rst_ni
+  // tmrg do_not_triplicate rxd_i rxd
   // tmrg do_not_triplicate txd_o
   // tmrg do_not_triplicate cts_ni
   // tmrg do_not_triplicate dsr_ni
@@ -90,11 +76,11 @@ module obi_uartTMR #(
   // Import the UART package for definitions and parameters
   import obi_uart_pkg::*;
   //--Receiver-and-Transmitter-Interface----------------------------------------------------------
-  logic rxdA, rxdB, rxdC;
+  logic rxd;
   logic txdA, txdB, txdC;
   logic txd;
   logic txdTmrError;
-  tmrg_voter #(.T(logic)) txdVoter (.inA(txdA), .inB(txdB), .inC(txdC), .out(txd), .tmrErr(txdTmrError));
+  tmrg_voter_obi #(.T(logic)) txdVoter (.inA(txdA), .inB(txdB), .inC(txdC), .out(txd), .tmrErr(txdTmrError));
   //--Receiver-Interrupt-Interface----------------------------------------------------------------
   logic rx_fifo_triggerA, rx_fifo_triggerB, rx_fifo_triggerC;
   logic rx_timeoutA, rx_timeoutB, rx_timeoutC;
@@ -102,7 +88,7 @@ module obi_uartTMR #(
   reg_read_t         reg_readA, reg_readB, reg_readC;
   reg_read_t reg_read;
   logic reg_readTmrError;
-  tmrg_voter #(.T(reg_read_t)) reg_readVoter (.inA(reg_readA), .inB(reg_readB), .inC(reg_readC), .out(reg_read), .tmrErr(reg_readTmrError));     // signals read from the registers
+  tmrg_voter_obi #(.T(reg_read_t)) reg_readVoter (.inA(reg_readA), .inB(reg_readB), .inC(reg_readC), .out(reg_read), .tmrErr(reg_readTmrError));     // signals read from the registers
   reg_write_t        reg_writeA, reg_writeB, reg_writeC;    // new values being written to registers
   //--Baudenable-Interface-Signals----------------------------------------------------------------
   logic oversample_rate_edgeA, oversample_rate_edgeB, oversample_rate_edgeC;
@@ -116,12 +102,8 @@ module obi_uartTMR #(
     .obi_req_t (obi_req_t),
     .obi_rsp_t (obi_rsp_t)
   ) i_uart_register (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .obi_req_iA(obi_req_iA),
     .obi_req_iB(obi_req_iB),
     .obi_req_iC(obi_req_iC),
@@ -145,24 +127,12 @@ module obi_uartTMR #(
   logic i_uart_modemtmrErrorA, i_uart_modemtmrErrorB, i_uart_modemtmrErrorC;
   obi_uart_modemTMR #(
   ) i_uart_modem (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
-    .cts_niA(cts_niA),
-    .cts_niB(cts_niB),
-    .cts_niC(cts_niC),
-    .dsr_niA(dsr_niA),
-    .dsr_niB(dsr_niB),
-    .dsr_niC(dsr_niC),
-    .ri_niA(ri_niA),
-    .ri_niB(ri_niB),
-    .ri_niC(ri_niC),
-    .cd_niA(cd_niA),
-    .cd_niB(cd_niB),
-    .cd_niC(cd_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
+    .cts_ni(cts_ni),
+    .dsr_ni(dsr_ni),
+    .ri_ni(ri_ni),
+    .cd_ni(cd_ni),
     .rts_noA(rts_noA),
     .rts_noB(rts_noB),
     .rts_noC(rts_noC),
@@ -188,21 +158,15 @@ module obi_uartTMR #(
   );
   //--Loopback-Mode-------------------------------------------------------------------------------
   assign txd_o = (reg_read.mcr.loopback == 1'b1) ? 1'b1 : txd;
-  assign rxdA   = (reg_readA.mcr.loopback == 1'b1) ? txdA  : rxd_iA;
-  assign rxdB   = (reg_readB.mcr.loopback == 1'b1) ? txdB  : rxd_iB;
-  assign rxdC   = (reg_readC.mcr.loopback == 1'b1) ? txdC  : rxd_iC;
+  assign rxd   = (reg_read.mcr.loopback == 1'b1) ? txd  : rxd_i;
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // BAUDRATE GENERATION //
   ////////////////////////////////////////////////////////////////////////////////////////////////
   logic i_uart_baudgentmrErrorA, i_uart_baudgentmrErrorB, i_uart_baudgentmrErrorC;
   obi_uart_baudgenTMR #(
   ) i_uart_baudgen (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .oversample_rate_edge_oA(oversample_rate_edgeA),
     .oversample_rate_edge_oB(oversample_rate_edgeB),
     .oversample_rate_edge_oC(oversample_rate_edgeC),
@@ -226,21 +190,15 @@ module obi_uartTMR #(
   logic i_uart_rxtmrErrorA, i_uart_rxtmrErrorB, i_uart_rxtmrErrorC;
   obi_uart_rxTMR # (
   ) i_uart_rx (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .oversample_rate_edge_iA(oversample_rate_edgeA),
     .oversample_rate_edge_iB(oversample_rate_edgeB),
     .oversample_rate_edge_iC(oversample_rate_edgeC),
     .baud_rate_edge_iA(baud_rate_edgeA),
     .baud_rate_edge_iB(baud_rate_edgeB),
     .baud_rate_edge_iC(baud_rate_edgeC),
-    .rxd_iA(rxdA),
-    .rxd_iB(rxdB),
-    .rxd_iC(rxdC),
+    .rxd_i(rxd),
     .trigger_oA(rx_fifo_triggerA),
     .trigger_oB(rx_fifo_triggerB),
     .trigger_oC(rx_fifo_triggerC),
@@ -264,12 +222,8 @@ module obi_uartTMR #(
   logic i_uart_txtmrErrorA, i_uart_txtmrErrorB, i_uart_txtmrErrorC;
   obi_uart_txTMR # (
   ) i_uart_tx (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .baud_rate_edge_iA(baud_rate_edgeA),
     .baud_rate_edge_iB(baud_rate_edgeB),
     .baud_rate_edge_iC(baud_rate_edgeC),
@@ -296,12 +250,8 @@ module obi_uartTMR #(
   logic i_uart_interruptstmrErrorA, i_uart_interruptstmrErrorB, i_uart_interruptstmrErrorC;
   obi_uart_interruptsTMR #(
   ) i_uart_interrupts (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .rx_fifo_triggerA(rx_fifo_triggerA),
     .rx_fifo_triggerB(rx_fifo_triggerB),
     .rx_fifo_triggerC(rx_fifo_triggerC),

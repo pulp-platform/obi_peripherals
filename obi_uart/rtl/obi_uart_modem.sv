@@ -42,6 +42,8 @@ module obi_uart_modem import obi_uart_pkg::*; #()
   // Modem Input Synchronisation //
   ////////////////////////////////////////////////////////////////////////////////////////////////
 
+  // tmrg do_not_triplicate cts_ni dsr_ni ri_ni cd_ni sync_cts_n sync_dsr_n sync_ri_n sync_cd_n
+  // tmrg do_not_triplicate i_sync_cts i_sync_dsr i_sync_ri i_sync_cd
   sync #(
     .STAGES (NrSyncStages)
   ) i_sync_cts (

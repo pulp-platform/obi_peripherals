@@ -8,12 +8,8 @@
 (* keep_redundancy *)
 module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
 (
-  input logic  clk_iA,
-  input logic  clk_iB,
-  input logic  clk_iC,
-  input logic  rst_niA,
-  input logic  rst_niB,
-  input logic  rst_niC,
+  input logic  clk_i,
+  input logic  rst_ni,
   input  logic rx_fifo_triggerA,
   input  logic rx_fifo_triggerB,
   input  logic rx_fifo_triggerC,
@@ -56,9 +52,9 @@ module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
   logic intrpt_reg_qTmrErrorA;
   logic intrpt_reg_qTmrErrorB;
   logic intrpt_reg_qTmrErrorC;
-  tmrg_voter #(.T(reg_intrpt_t)) intrpt_reg_qVoterA (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedA), .tmrErr(intrpt_reg_qTmrErrorA));
-  tmrg_voter #(.T(reg_intrpt_t)) intrpt_reg_qVoterB (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedB), .tmrErr(intrpt_reg_qTmrErrorB));
-  tmrg_voter #(.T(reg_intrpt_t)) intrpt_reg_qVoterC (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedC), .tmrErr(intrpt_reg_qTmrErrorC));
+  tmrg_voter_obi #(.T(reg_intrpt_t)) intrpt_reg_qVoterA (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedA), .tmrErr(intrpt_reg_qTmrErrorA));
+  tmrg_voter_obi #(.T(reg_intrpt_t)) intrpt_reg_qVoterB (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedB), .tmrErr(intrpt_reg_qTmrErrorB));
+  tmrg_voter_obi #(.T(reg_intrpt_t)) intrpt_reg_qVoterC (.inA(intrpt_reg_qA), .inB(intrpt_reg_qB), .inC(intrpt_reg_qC), .out(intrpt_reg_qVotedC), .tmrErr(intrpt_reg_qTmrErrorC));
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // Generare Interrupt Signals //
   ////////////////////////////////////////////////////////////////////////////////////////////////
@@ -269,8 +265,8 @@ module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
       intrpt_reg_qNextA = (intrpt_reg_dA); intrpt_reg_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       intrpt_reg_qA <= ('0);                                                        
     end else begin
       if (intrpt_reg_qWeA | intrpt_reg_qTmrErrorA) intrpt_reg_qA <= intrpt_reg_qWeA ? intrpt_reg_qNextA : intrpt_reg_qVotedA;
@@ -286,8 +282,8 @@ module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
       intrpt_reg_qNextB = (intrpt_reg_dB); intrpt_reg_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       intrpt_reg_qB <= ('0);                                                        
     end else begin
       if (intrpt_reg_qWeB | intrpt_reg_qTmrErrorB) intrpt_reg_qB <= intrpt_reg_qWeB ? intrpt_reg_qNextB : intrpt_reg_qVotedB;
@@ -303,8 +299,8 @@ module obi_uart_interruptsTMR import obi_uart_pkg::*; #()
       intrpt_reg_qNextC = (intrpt_reg_dC); intrpt_reg_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       intrpt_reg_qC <= ('0);                                                        
     end else begin
       if (intrpt_reg_qWeC | intrpt_reg_qTmrErrorC) intrpt_reg_qC <= intrpt_reg_qWeC ? intrpt_reg_qNextC : intrpt_reg_qVotedC;

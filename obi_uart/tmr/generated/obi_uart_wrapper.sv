@@ -34,13 +34,13 @@ module obi_uart #(
   output logic     out2_no  // Modem Oup DaTa Ready, optional outputs
 );
   obi_req_t obi_req_iA, obi_req_iB, obi_req_iC;
-  tmrg_fanout #(.T(obi_req_t)) obi_req_iFanout (.in(obi_req_i), .outA(obi_req_iA), .outB(obi_req_iB), .outC(obi_req_iC));
+  tmrg_fanout_obi #(.T(obi_req_t)) obi_req_iFanout (.in(obi_req_i), .outA(obi_req_iA), .outB(obi_req_iB), .outC(obi_req_iC));
   obi_rsp_t obi_rsp_oA, obi_rsp_oB, obi_rsp_oC;
-  tmrg_voter #(.T(obi_rsp_t)) obi_rsp_oVoter (.inA(obi_rsp_oA), .inB(obi_rsp_oB), .inC(obi_rsp_oC), .out(obi_rsp_o), .tmrErr());
+  tmrg_voter_obi #(.T(obi_rsp_t)) obi_rsp_oVoter (.inA(obi_rsp_oA), .inB(obi_rsp_oB), .inC(obi_rsp_oC), .out(obi_rsp_o), .tmrErr());
   logic irq_oA, irq_oB, irq_oC;
-  tmrg_voter #(.T(logic)) irq_oVoter (.inA(irq_oA), .inB(irq_oB), .inC(irq_oC), .out(irq_o), .tmrErr());
+  tmrg_voter_obi #(.T(logic)) irq_oVoter (.inA(irq_oA), .inB(irq_oB), .inC(irq_oC), .out(irq_o), .tmrErr());
   logic irq_noA, irq_noB, irq_noC;
-  tmrg_voter #(.T(logic)) irq_noVoter (.inA(irq_noA), .inB(irq_noB), .inC(irq_noC), .out(irq_no), .tmrErr());
+  tmrg_voter_obi #(.T(logic)) irq_noVoter (.inA(irq_noA), .inB(irq_noB), .inC(irq_noC), .out(irq_no), .tmrErr());
   obi_uartTMR #(
     .ObiCfg(ObiCfg),
     .obi_req_t(obi_req_t),

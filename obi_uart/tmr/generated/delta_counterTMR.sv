@@ -10,12 +10,8 @@ module delta_counterTMR #(
     parameter int unsigned WIDTH = 4,
     parameter bit STICKY_OVERFLOW = 1'b0
 )(
-    input  logic             clk_iA,
-    input  logic             clk_iB,
-    input  logic             clk_iC,
-    input  logic             rst_niA,
-    input  logic             rst_niB,
-    input  logic             rst_niC,
+    input  logic             clk_i,
+    input  logic             rst_ni,
     input  logic             clear_iA,
     input  logic             clear_iB,
     input  logic             clear_iC, // synchronous clear
@@ -50,9 +46,9 @@ module delta_counterTMR #(
     logic counter_qTmrErrorA;
     logic counter_qTmrErrorB;
     logic counter_qTmrErrorC;
-    tmrg_voter #(.T(logic [WIDTH:0])) counter_qVoterA (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedA), .tmrErr(counter_qTmrErrorA));
-    tmrg_voter #(.T(logic [WIDTH:0])) counter_qVoterB (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedB), .tmrErr(counter_qTmrErrorB));
-    tmrg_voter #(.T(logic [WIDTH:0])) counter_qVoterC (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedC), .tmrErr(counter_qTmrErrorC));
+    tmrg_voter_obi #(.T(logic [WIDTH:0])) counter_qVoterA (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedA), .tmrErr(counter_qTmrErrorA));
+    tmrg_voter_obi #(.T(logic [WIDTH:0])) counter_qVoterB (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedB), .tmrErr(counter_qTmrErrorB));
+    tmrg_voter_obi #(.T(logic [WIDTH:0])) counter_qVoterC (.inA(counter_qA), .inB(counter_qB), .inC(counter_qC), .out(counter_qVotedC), .tmrErr(counter_qTmrErrorC));
     logic gen0TmrErrorA, gen0TmrErrorB, gen0TmrErrorC;
     if (STICKY_OVERFLOW) begin : gen_sticky_overflow
         logic overflow_dA, overflow_dB, overflow_dC, overflow_qA, overflow_qB, overflow_qC;
@@ -60,9 +56,9 @@ module delta_counterTMR #(
         logic overflow_qTmrErrorA;
         logic overflow_qTmrErrorB;
         logic overflow_qTmrErrorC;
-        tmrg_voter #(.T(logic)) overflow_qVoterA (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedA), .tmrErr(overflow_qTmrErrorA));
-        tmrg_voter #(.T(logic)) overflow_qVoterB (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedB), .tmrErr(overflow_qTmrErrorB));
-        tmrg_voter #(.T(logic)) overflow_qVoterC (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedC), .tmrErr(overflow_qTmrErrorC));
+        tmrg_voter_obi #(.T(logic)) overflow_qVoterA (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedA), .tmrErr(overflow_qTmrErrorA));
+        tmrg_voter_obi #(.T(logic)) overflow_qVoterB (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedB), .tmrErr(overflow_qTmrErrorB));
+        tmrg_voter_obi #(.T(logic)) overflow_qVoterC (.inA(overflow_qA), .inB(overflow_qB), .inC(overflow_qC), .out(overflow_qVotedC), .tmrErr(overflow_qTmrErrorC));
         // tmrg-sv: next value and write enable of the registers below (SEU repair)
         logic overflow_qNextA;
         logic overflow_qWeA;
@@ -73,9 +69,9 @@ module delta_counterTMR #(
                 overflow_qNextA = overflow_dA; overflow_qWeA = 1'b1;
             end
         end
-        always_ff @(posedge clk_iA or negedge rst_niA)
+        always_ff @(posedge clk_i or negedge rst_ni)
         begin
-            if(!rst_niA) begin
+            if(!rst_ni) begin
                 overflow_qA <= 1'b0;
             end else begin
               if (overflow_qWeA | overflow_qTmrErrorA) overflow_qA <= overflow_qWeA ? overflow_qNextA : overflow_qVotedA;
@@ -91,9 +87,9 @@ module delta_counterTMR #(
                 overflow_qNextB = overflow_dB; overflow_qWeB = 1'b1;
             end
         end
-        always_ff @(posedge clk_iB or negedge rst_niB)
+        always_ff @(posedge clk_i or negedge rst_ni)
         begin
-            if(!rst_niB) begin
+            if(!rst_ni) begin
                 overflow_qB <= 1'b0;
             end else begin
               if (overflow_qWeB | overflow_qTmrErrorB) overflow_qB <= overflow_qWeB ? overflow_qNextB : overflow_qVotedB;
@@ -109,9 +105,9 @@ module delta_counterTMR #(
                 overflow_qNextC = overflow_dC; overflow_qWeC = 1'b1;
             end
         end
-        always_ff @(posedge clk_iC or negedge rst_niC)
+        always_ff @(posedge clk_i or negedge rst_ni)
         begin
-            if(!rst_niC) begin
+            if(!rst_ni) begin
                 overflow_qC <= 1'b0;
             end else begin
               if (overflow_qWeC | overflow_qTmrErrorC) overflow_qC <= overflow_qWeC ? overflow_qNextC : overflow_qVotedC;
@@ -223,8 +219,8 @@ module delta_counterTMR #(
            counter_qNextA = counter_dA; counter_qWeA = 1'b1;
         end
     end
-    always_ff @(posedge clk_iA or negedge rst_niA) begin
-        if (!rst_niA) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni) begin
            counter_qA <= '0;
         end else begin
           if (counter_qWeA | counter_qTmrErrorA) counter_qA <= counter_qWeA ? counter_qNextA : counter_qVotedA;
@@ -240,8 +236,8 @@ module delta_counterTMR #(
            counter_qNextB = counter_dB; counter_qWeB = 1'b1;
         end
     end
-    always_ff @(posedge clk_iB or negedge rst_niB) begin
-        if (!rst_niB) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni) begin
            counter_qB <= '0;
         end else begin
           if (counter_qWeB | counter_qTmrErrorB) counter_qB <= counter_qWeB ? counter_qNextB : counter_qVotedB;
@@ -257,8 +253,8 @@ module delta_counterTMR #(
            counter_qNextC = counter_dC; counter_qWeC = 1'b1;
         end
     end
-    always_ff @(posedge clk_iC or negedge rst_niC) begin
-        if (!rst_niC) begin
+    always_ff @(posedge clk_i or negedge rst_ni) begin
+        if (!rst_ni) begin
            counter_qC <= '0;
         end else begin
           if (counter_qWeC | counter_qTmrErrorC) counter_qC <= counter_qWeC ? counter_qNextC : counter_qVotedC;

@@ -10,12 +10,8 @@ module counterTMR #(
     parameter int unsigned WIDTH = 4,
     parameter bit STICKY_OVERFLOW = 1'b0
 )(
-    input  logic             clk_iA,
-    input  logic             clk_iB,
-    input  logic             clk_iC,
-    input  logic             rst_niA,
-    input  logic             rst_niB,
-    input  logic             rst_niC,
+    input  logic             clk_i,
+    input  logic             rst_ni,
     input  logic             clear_iA,
     input  logic             clear_iB,
     input  logic             clear_iC, // synchronous clear
@@ -47,12 +43,8 @@ module counterTMR #(
         .WIDTH          (WIDTH),
         .STICKY_OVERFLOW (STICKY_OVERFLOW)
     ) i_counter (
-        .clk_iA(clk_iA),
-        .clk_iB(clk_iB),
-        .clk_iC(clk_iC),
-        .rst_niA(rst_niA),
-        .rst_niB(rst_niB),
-        .rst_niC(rst_niC),
+        .clk_i(clk_i),
+        .rst_ni(rst_ni),
         .clear_iA(clear_iA),
         .clear_iB(clear_iB),
         .clear_iC(clear_iC),

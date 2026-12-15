@@ -8,24 +8,12 @@
 (* keep_redundancy *)
 module obi_uart_modemTMR import obi_uart_pkg::*; #()
 (
-  input  logic clk_iA,
-  input  logic clk_iB,
-  input  logic clk_iC,
-  input  logic rst_niA,
-  input  logic rst_niB,
-  input  logic rst_niC,
-  input  logic cts_niA,
-  input  logic cts_niB,
-  input  logic cts_niC,  // Modem Inp Clear To Send
-  input  logic dsr_niA,
-  input  logic dsr_niB,
-  input  logic dsr_niC,  // Modem Inp Data Send Request
-  input  logic ri_niA,
-  input  logic ri_niB,
-  input  logic ri_niC,   // Modem Inp Ring Indicator
-  input  logic cd_niA,
-  input  logic cd_niB,
-  input  logic cd_niC,   // Modem Inp Carrier Detect
+  input  logic clk_i,
+  input  logic rst_ni,
+  input  logic cts_ni,  // Modem Inp Clear To Send
+  input  logic dsr_ni,  // Modem Inp Data Send Request
+  input  logic ri_ni,   // Modem Inp Ring Indicator
+  input  logic cd_ni,   // Modem Inp Carrier Detect
   output logic rts_noA,
   output logic rts_noB,
   output logic rts_noC,  // Modem Oup Ready To Send
@@ -54,104 +42,82 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
   // Modem inputs and outputs are active low. Values seen in the signals are the opposite of
   // the ones read from or written to the modem status/control registers !
   //--Modem-Control-Signals-----------------------------------------------------------------------
-  logic sync_cts_nA, sync_cts_nB, sync_cts_nC, sync_cts_n_dA, sync_cts_n_dB, sync_cts_n_dC, sync_cts_n_qA, sync_cts_n_qB, sync_cts_n_qC;
+  logic sync_cts_n, sync_cts_n_dA, sync_cts_n_dB, sync_cts_n_dC, sync_cts_n_qA, sync_cts_n_qB, sync_cts_n_qC;
+  logic sync_cts_nA, sync_cts_nB, sync_cts_nC;
   logic sync_cts_n_qVotedA, sync_cts_n_qVotedB, sync_cts_n_qVotedC;
   logic sync_cts_n_qTmrErrorA;
   logic sync_cts_n_qTmrErrorB;
   logic sync_cts_n_qTmrErrorC;
-  tmrg_voter #(.T(logic)) sync_cts_n_qVoterA (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedA), .tmrErr(sync_cts_n_qTmrErrorA));
-  tmrg_voter #(.T(logic)) sync_cts_n_qVoterB (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedB), .tmrErr(sync_cts_n_qTmrErrorB));
-  tmrg_voter #(.T(logic)) sync_cts_n_qVoterC (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedC), .tmrErr(sync_cts_n_qTmrErrorC));
-  logic sync_dsr_nA, sync_dsr_nB, sync_dsr_nC, sync_dsr_n_dA, sync_dsr_n_dB, sync_dsr_n_dC, sync_dsr_n_qA, sync_dsr_n_qB, sync_dsr_n_qC;
+  tmrg_fanout_obi #(.T(logic)) sync_cts_nFanout (.in(sync_cts_n), .outA(sync_cts_nA), .outB(sync_cts_nB), .outC(sync_cts_nC));
+  tmrg_voter_obi #(.T(logic)) sync_cts_n_qVoterA (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedA), .tmrErr(sync_cts_n_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) sync_cts_n_qVoterB (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedB), .tmrErr(sync_cts_n_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) sync_cts_n_qVoterC (.inA(sync_cts_n_qA), .inB(sync_cts_n_qB), .inC(sync_cts_n_qC), .out(sync_cts_n_qVotedC), .tmrErr(sync_cts_n_qTmrErrorC));
+  logic sync_dsr_n, sync_dsr_n_dA, sync_dsr_n_dB, sync_dsr_n_dC, sync_dsr_n_qA, sync_dsr_n_qB, sync_dsr_n_qC;
+  logic sync_dsr_nA, sync_dsr_nB, sync_dsr_nC;
   logic sync_dsr_n_qVotedA, sync_dsr_n_qVotedB, sync_dsr_n_qVotedC;
   logic sync_dsr_n_qTmrErrorA;
   logic sync_dsr_n_qTmrErrorB;
   logic sync_dsr_n_qTmrErrorC;
-  tmrg_voter #(.T(logic)) sync_dsr_n_qVoterA (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedA), .tmrErr(sync_dsr_n_qTmrErrorA));
-  tmrg_voter #(.T(logic)) sync_dsr_n_qVoterB (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedB), .tmrErr(sync_dsr_n_qTmrErrorB));
-  tmrg_voter #(.T(logic)) sync_dsr_n_qVoterC (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedC), .tmrErr(sync_dsr_n_qTmrErrorC));
-  logic sync_ri_nA, sync_ri_nB, sync_ri_nC, sync_ri_n_dA, sync_ri_n_dB, sync_ri_n_dC, sync_ri_n_qA, sync_ri_n_qB, sync_ri_n_qC;
+  tmrg_fanout_obi #(.T(logic)) sync_dsr_nFanout (.in(sync_dsr_n), .outA(sync_dsr_nA), .outB(sync_dsr_nB), .outC(sync_dsr_nC));
+  tmrg_voter_obi #(.T(logic)) sync_dsr_n_qVoterA (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedA), .tmrErr(sync_dsr_n_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) sync_dsr_n_qVoterB (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedB), .tmrErr(sync_dsr_n_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) sync_dsr_n_qVoterC (.inA(sync_dsr_n_qA), .inB(sync_dsr_n_qB), .inC(sync_dsr_n_qC), .out(sync_dsr_n_qVotedC), .tmrErr(sync_dsr_n_qTmrErrorC));
+  logic sync_ri_n, sync_ri_n_dA, sync_ri_n_dB, sync_ri_n_dC, sync_ri_n_qA, sync_ri_n_qB, sync_ri_n_qC;
+  logic sync_ri_nA, sync_ri_nB, sync_ri_nC;
   logic sync_ri_n_qVotedA, sync_ri_n_qVotedB, sync_ri_n_qVotedC;
   logic sync_ri_n_qTmrErrorA;
   logic sync_ri_n_qTmrErrorB;
   logic sync_ri_n_qTmrErrorC;
-  tmrg_voter #(.T(logic)) sync_ri_n_qVoterA (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedA), .tmrErr(sync_ri_n_qTmrErrorA));
-  tmrg_voter #(.T(logic)) sync_ri_n_qVoterB (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedB), .tmrErr(sync_ri_n_qTmrErrorB));
-  tmrg_voter #(.T(logic)) sync_ri_n_qVoterC (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedC), .tmrErr(sync_ri_n_qTmrErrorC));
-  logic sync_cd_nA, sync_cd_nB, sync_cd_nC, sync_cd_n_dA, sync_cd_n_dB, sync_cd_n_dC, sync_cd_n_qA, sync_cd_n_qB, sync_cd_n_qC;
+  tmrg_fanout_obi #(.T(logic)) sync_ri_nFanout (.in(sync_ri_n), .outA(sync_ri_nA), .outB(sync_ri_nB), .outC(sync_ri_nC));
+  tmrg_voter_obi #(.T(logic)) sync_ri_n_qVoterA (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedA), .tmrErr(sync_ri_n_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) sync_ri_n_qVoterB (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedB), .tmrErr(sync_ri_n_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) sync_ri_n_qVoterC (.inA(sync_ri_n_qA), .inB(sync_ri_n_qB), .inC(sync_ri_n_qC), .out(sync_ri_n_qVotedC), .tmrErr(sync_ri_n_qTmrErrorC));
+  logic sync_cd_n, sync_cd_n_dA, sync_cd_n_dB, sync_cd_n_dC, sync_cd_n_qA, sync_cd_n_qB, sync_cd_n_qC;
+  logic sync_cd_nA, sync_cd_nB, sync_cd_nC;
   logic sync_cd_n_qVotedA, sync_cd_n_qVotedB, sync_cd_n_qVotedC;
   logic sync_cd_n_qTmrErrorA;
   logic sync_cd_n_qTmrErrorB;
   logic sync_cd_n_qTmrErrorC;
-  tmrg_voter #(.T(logic)) sync_cd_n_qVoterA (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedA), .tmrErr(sync_cd_n_qTmrErrorA));
-  tmrg_voter #(.T(logic)) sync_cd_n_qVoterB (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedB), .tmrErr(sync_cd_n_qTmrErrorB));
-  tmrg_voter #(.T(logic)) sync_cd_n_qVoterC (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedC), .tmrErr(sync_cd_n_qTmrErrorC));
+  tmrg_fanout_obi #(.T(logic)) sync_cd_nFanout (.in(sync_cd_n), .outA(sync_cd_nA), .outB(sync_cd_nB), .outC(sync_cd_nC));
+  tmrg_voter_obi #(.T(logic)) sync_cd_n_qVoterA (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedA), .tmrErr(sync_cd_n_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) sync_cd_n_qVoterB (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedB), .tmrErr(sync_cd_n_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) sync_cd_n_qVoterC (.inA(sync_cd_n_qA), .inB(sync_cd_n_qB), .inC(sync_cd_n_qC), .out(sync_cd_n_qVotedC), .tmrErr(sync_cd_n_qTmrErrorC));
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // Modem Input Synchronisation //
   ////////////////////////////////////////////////////////////////////////////////////////////////
-  syncTMR #(
+  // tmrg do_not_triplicate cts_ni dsr_ni ri_ni cd_ni sync_cts_n sync_dsr_n sync_ri_n sync_cd_n
+  // tmrg do_not_triplicate i_sync_cts i_sync_dsr i_sync_ri i_sync_cd
+  sync #(
     .STAGES (NrSyncStages)
   ) i_sync_cts (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
-    .serial_iA(cts_niA),
-    .serial_iB(cts_niB),
-    .serial_iC(cts_niC),
-    .serial_oA(sync_cts_nA),
-    .serial_oB(sync_cts_nB),
-    .serial_oC(sync_cts_nC)
+    .clk_i,
+    .rst_ni,
+    .serial_i(cts_ni),
+    .serial_o(sync_cts_n)
   );
-  syncTMR #(
+  sync #(
     .STAGES (NrSyncStages)
   ) i_sync_dsr (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
-    .serial_iA(dsr_niA),
-    .serial_iB(dsr_niB),
-    .serial_iC(dsr_niC),
-    .serial_oA(sync_dsr_nA),
-    .serial_oB(sync_dsr_nB),
-    .serial_oC(sync_dsr_nC)
+    .clk_i,
+    .rst_ni,
+    .serial_i(dsr_ni),
+    .serial_o(sync_dsr_n)
   );
-  syncTMR #(
+  sync #(
     .STAGES (NrSyncStages)
   ) i_sync_ri (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
-    .serial_iA(ri_niA),
-    .serial_iB(ri_niB),
-    .serial_iC(ri_niC),
-    .serial_oA(sync_ri_nA),
-    .serial_oB(sync_ri_nB),
-    .serial_oC(sync_ri_nC)
+    .clk_i,
+    .rst_ni,
+    .serial_i(ri_ni),
+    .serial_o(sync_ri_n)
   );
-  syncTMR #(
+  sync #(
     .STAGES (NrSyncStages)
   ) i_sync_cd (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
-    .serial_iA(cd_niA),
-    .serial_iB(cd_niB),
-    .serial_iC(cd_niC),
-    .serial_oA(sync_cd_nA),
-    .serial_oB(sync_cd_nB),
-    .serial_oC(sync_cd_nC)
+    .clk_i,
+    .rst_ni,
+    .serial_i(cd_ni),
+    .serial_o(sync_cd_n)
   );
   ////////////////////////////////////////////////////////////////////////////////////////////////
   // Modem Input/Output and Loopback //
@@ -230,8 +196,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cts_n_qNextA = (sync_cts_n_dA); sync_cts_n_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cts_n_qA <= ('1);                                                        
     end else begin
       if (sync_cts_n_qWeA | sync_cts_n_qTmrErrorA) sync_cts_n_qA <= sync_cts_n_qWeA ? sync_cts_n_qNextA : sync_cts_n_qVotedA;
@@ -247,8 +213,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cts_n_qNextB = (sync_cts_n_dB); sync_cts_n_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cts_n_qB <= ('1);                                                        
     end else begin
       if (sync_cts_n_qWeB | sync_cts_n_qTmrErrorB) sync_cts_n_qB <= sync_cts_n_qWeB ? sync_cts_n_qNextB : sync_cts_n_qVotedB;
@@ -264,8 +230,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cts_n_qNextC = (sync_cts_n_dC); sync_cts_n_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cts_n_qC <= ('1);                                                        
     end else begin
       if (sync_cts_n_qWeC | sync_cts_n_qTmrErrorC) sync_cts_n_qC <= sync_cts_n_qWeC ? sync_cts_n_qNextC : sync_cts_n_qVotedC;
@@ -282,8 +248,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_dsr_n_qNextA = (sync_dsr_n_dA); sync_dsr_n_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_dsr_n_qA <= ('1);                                                        
     end else begin
       if (sync_dsr_n_qWeA | sync_dsr_n_qTmrErrorA) sync_dsr_n_qA <= sync_dsr_n_qWeA ? sync_dsr_n_qNextA : sync_dsr_n_qVotedA;
@@ -299,8 +265,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_dsr_n_qNextB = (sync_dsr_n_dB); sync_dsr_n_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_dsr_n_qB <= ('1);                                                        
     end else begin
       if (sync_dsr_n_qWeB | sync_dsr_n_qTmrErrorB) sync_dsr_n_qB <= sync_dsr_n_qWeB ? sync_dsr_n_qNextB : sync_dsr_n_qVotedB;
@@ -316,8 +282,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_dsr_n_qNextC = (sync_dsr_n_dC); sync_dsr_n_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_dsr_n_qC <= ('1);                                                        
     end else begin
       if (sync_dsr_n_qWeC | sync_dsr_n_qTmrErrorC) sync_dsr_n_qC <= sync_dsr_n_qWeC ? sync_dsr_n_qNextC : sync_dsr_n_qVotedC;
@@ -334,8 +300,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_ri_n_qNextA = (sync_ri_n_dA); sync_ri_n_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_ri_n_qA <= ('1);                                                        
     end else begin
       if (sync_ri_n_qWeA | sync_ri_n_qTmrErrorA) sync_ri_n_qA <= sync_ri_n_qWeA ? sync_ri_n_qNextA : sync_ri_n_qVotedA;
@@ -351,8 +317,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_ri_n_qNextB = (sync_ri_n_dB); sync_ri_n_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_ri_n_qB <= ('1);                                                        
     end else begin
       if (sync_ri_n_qWeB | sync_ri_n_qTmrErrorB) sync_ri_n_qB <= sync_ri_n_qWeB ? sync_ri_n_qNextB : sync_ri_n_qVotedB;
@@ -368,8 +334,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_ri_n_qNextC = (sync_ri_n_dC); sync_ri_n_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_ri_n_qC <= ('1);                                                        
     end else begin
       if (sync_ri_n_qWeC | sync_ri_n_qTmrErrorC) sync_ri_n_qC <= sync_ri_n_qWeC ? sync_ri_n_qNextC : sync_ri_n_qVotedC;
@@ -386,8 +352,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cd_n_qNextA = (sync_cd_n_dA); sync_cd_n_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cd_n_qA <= ('1);                                                        
     end else begin
       if (sync_cd_n_qWeA | sync_cd_n_qTmrErrorA) sync_cd_n_qA <= sync_cd_n_qWeA ? sync_cd_n_qNextA : sync_cd_n_qVotedA;
@@ -403,8 +369,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cd_n_qNextB = (sync_cd_n_dB); sync_cd_n_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cd_n_qB <= ('1);                                                        
     end else begin
       if (sync_cd_n_qWeB | sync_cd_n_qTmrErrorB) sync_cd_n_qB <= sync_cd_n_qWeB ? sync_cd_n_qNextB : sync_cd_n_qVotedB;
@@ -420,8 +386,8 @@ module obi_uart_modemTMR import obi_uart_pkg::*; #()
       sync_cd_n_qNextC = (sync_cd_n_dC); sync_cd_n_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       sync_cd_n_qC <= ('1);                                                        
     end else begin
       if (sync_cd_n_qWeC | sync_cd_n_qTmrErrorC) sync_cd_n_qC <= sync_cd_n_qWeC ? sync_cd_n_qNextC : sync_cd_n_qVotedC;

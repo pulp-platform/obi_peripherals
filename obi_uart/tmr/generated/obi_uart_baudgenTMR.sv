@@ -8,12 +8,8 @@
 (* keep_redundancy *)
 module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
 (
-  input logic  clk_iA,
-  input logic  clk_iB,
-  input logic  clk_iC,
-  input logic  rst_niA,
-  input logic  rst_niB,
-  input logic  rst_niC,
+  input logic  clk_i,
+  input logic  rst_ni,
   output logic oversample_rate_edge_oA,
   output logic oversample_rate_edge_oB,
   output logic oversample_rate_edge_oC, // oversample clock enable signal
@@ -45,9 +41,9 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
   logic clear_double_qTmrErrorA;
   logic clear_double_qTmrErrorB;
   logic clear_double_qTmrErrorC;
-  tmrg_voter #(.T(logic)) clear_double_qVoterA (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedA), .tmrErr(clear_double_qTmrErrorA));
-  tmrg_voter #(.T(logic)) clear_double_qVoterB (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedB), .tmrErr(clear_double_qTmrErrorB));
-  tmrg_voter #(.T(logic)) clear_double_qVoterC (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedC), .tmrErr(clear_double_qTmrErrorC));
+  tmrg_voter_obi #(.T(logic)) clear_double_qVoterA (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedA), .tmrErr(clear_double_qTmrErrorA));
+  tmrg_voter_obi #(.T(logic)) clear_double_qVoterB (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedB), .tmrErr(clear_double_qTmrErrorB));
+  tmrg_voter_obi #(.T(logic)) clear_double_qVoterC (.inA(clear_double_qA), .inB(clear_double_qB), .inC(clear_double_qC), .out(clear_double_qVotedC), .tmrErr(clear_double_qTmrErrorC));
   logic       count_is_doubleA, count_is_doubleB, count_is_doubleC;
   //-- Baud Signals ------------------------------------------------------------------------------
   logic       baud_clearA, baud_clearB, baud_clearC;
@@ -80,12 +76,8 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
     .WIDTH           (16),
     .STICKY_OVERFLOW (0)
   ) i_oversample_counter (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .clear_iA(oversample_clearA),
     .clear_iB(oversample_clearB),
     .clear_iC(oversample_clearC), // Synchronous clear: Sets Counter 0 in the next cycle
@@ -129,12 +121,8 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
     .WIDTH          (4),
     .STICKY_OVERFLOW(0)
   ) i_baudrate_counter (
-    .clk_iA(clk_iA),
-    .clk_iB(clk_iB),
-    .clk_iC(clk_iC),
-    .rst_niA(rst_niA),
-    .rst_niB(rst_niB),
-    .rst_niC(rst_niC),
+    .clk_i(clk_i),
+    .rst_ni(rst_ni),
     .clear_iA(baud_clearA),
     .clear_iB(baud_clearB),
     .clear_iC(baud_clearC), // Synchronous clear: Sets Counter 0 in the next cycle
@@ -188,8 +176,8 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
       clear_double_qNextA = (clear_double_dA); clear_double_qWeA = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iA) or negedge (rst_niA)) begin                           
-    if (!rst_niA) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       clear_double_qA <= ('0);                                                        
     end else begin
       if (clear_double_qWeA | clear_double_qTmrErrorA) clear_double_qA <= clear_double_qWeA ? clear_double_qNextA : clear_double_qVotedA;
@@ -205,8 +193,8 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
       clear_double_qNextB = (clear_double_dB); clear_double_qWeB = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iB) or negedge (rst_niB)) begin                           
-    if (!rst_niB) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       clear_double_qB <= ('0);                                                        
     end else begin
       if (clear_double_qWeB | clear_double_qTmrErrorB) clear_double_qB <= clear_double_qWeB ? clear_double_qNextB : clear_double_qVotedB;
@@ -222,8 +210,8 @@ module obi_uart_baudgenTMR import obi_uart_pkg::*; #()
       clear_double_qNextC = (clear_double_dC); clear_double_qWeC = 1'b1;                                                                  
     end
   end
-  always_ff @(posedge (clk_iC) or negedge (rst_niC)) begin                           
-    if (!rst_niC) begin                                                             
+  always_ff @(posedge (clk_i) or negedge (rst_ni)) begin                           
+    if (!rst_ni) begin                                                             
       clear_double_qC <= ('0);                                                        
     end else begin
       if (clear_double_qWeC | clear_double_qTmrErrorC) clear_double_qC <= clear_double_qWeC ? clear_double_qNextC : clear_double_qVotedC;

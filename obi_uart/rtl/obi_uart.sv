@@ -40,11 +40,11 @@ module obi_uart #(
   output logic     out1_no, // Modem Oup DaTa Ready, optional outputs
   output logic     out2_no  // Modem Oup DaTa Ready, optional outputs
 );
-  // TMR constraints for tmrg-sv (see tmrg/): clock, reset and the UART pins stay single;
-  // outputs are voted and inputs fanned out at this boundary.
-  // tmrg do_not_triplicate clk_i
-  // tmrg do_not_triplicate rst_ni
-  // tmrg do_not_triplicate rxd_i
+  // TMR constraints for tmrg-sv (see tmrg/): clock and reset are shared by the copies, the
+  // UART pins stay single; outputs are voted here, inputs are fanned out after their
+  // synchronizer.
+  // tmrg shared clk_i rst_ni
+  // tmrg do_not_triplicate rxd_i rxd
   // tmrg do_not_triplicate txd_o
   // tmrg do_not_triplicate cts_ni
   // tmrg do_not_triplicate dsr_ni

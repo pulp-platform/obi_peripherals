@@ -129,6 +129,7 @@ module obi_uart_rx import obi_uart_pkg::*; #()
   //----------------------------------------------------------------------------------------------
   // 2-Stage Input Synchronization
   //----------------------------------------------------------------------------------------------
+  // tmrg do_not_triplicate rxd_i i_sync sync_rxd
   sync #(
     .STAGES (NrSyncStages)
   ) i_sync (
